@@ -299,7 +299,7 @@
 
   async function buscarCredenciaisTurn() {
     try {
-      const resposta = await fetch('/turn-credentials');
+      const resposta = await fetch('/turn-credentials', { signal: AbortSignal.timeout(8000) });
       if (!resposta.ok) throw new Error('servidor respondeu ' + resposta.status);
       const dados = await resposta.json();
       if (Array.isArray(dados.iceServers) && dados.iceServers.length > 0) {
@@ -309,8 +309,7 @@
       anotar('Não foi possível obter credenciais de retransmissão do servidor: ' + erro.message);
     }
   }
-  const credenciaisTurnProntas = buscarCredenciaisTurn();
-
+  
   const TAMANHO_BLOCO = 256 * 1024;
   let LIMITE_BUFFER = 4 * 1024 * 1024;
   let PRAZO_BUFFER = 20000;
@@ -584,15 +583,72 @@
   // --- Sinalização ---------------------------------------------------------
   socket.on('connect', () => { mostrarEstado('Pronto. Digite um código de sala.', ''); anotar('Ligado ao servidor.'); });
   socket.on('connect_error', () => mostrarEstado('Não foi possível ligar ao servidor.', 'erro'));
-  socket.on('room-full', () => mostrarEstado('Essa sala já tem duas pessoas. Use outro código.', 'erro'));
+  socket.on('room-full', () => {
+    // Ao religar, o servidor pode ainda não ter removido a ligação antiga.
+    if (jaEntrou && tentativasSalaCheia < 12) {
+      tentativasSalaCheia++;
+      mostrarEstado('A religar…', 'espera');
+      setTimeout(() => socket.emit('join-room', roomId), 5000);
+      return;
+    }
+    mostrarEstado('Essa sala já tem duas pessoas. Use outro código.', 'erro');
+  });
+
+  // --- Religação automática (redes diferentes) -----------------------------
+  let geracaoConexao = 0;        // muda cada vez que a ligação é refeita
+  let conexaoPronta = Promise.resolve();
+  let jaEntrou = false;
+  let temporizadorQueda = null;
+  let tentativasReligar = 0;
+  let tentativasSalaCheia = 0;
+
+  function fecharConexao() {
+    clearTimeout(temporizadorQueda);
+    geracaoConexao++;
+    canais.forEach((c) => { if (c) { c.onmessage = null; c.onopen = null; c.close(); } });
+    canais = new Array(NUM_CANAIS).fill(null);
+    canaisAbertos = 0;
+    if (peerConnection) {
+      peerConnection.onconnectionstatechange = null;
+      peerConnection.onicecandidate = null;
+      peerConnection.ondatachannel = null;
+      peerConnection.close();
+      peerConnection = null;
+    }
+  }
+
+  // Sai da sala e volta a entrar: os dois lados montam uma ligação nova.
+  function religar(motivo) {
+    if (!roomId) return;
+    if (tentativasReligar >= 8) {
+      mostrarEstado('Não foi possível religar. Feche e abra o app nos dois lados.', 'erro');
+      return;
+    }
+    tentativasReligar++;
+    anotar('A religar (' + motivo + '), tentativa ' + tentativasReligar + '…');
+    mostrarEstado('A religar…', 'espera');
+    abortarTransferenciasEmAndamento('a ligação caiu', true);
+    fecharConexao();
+    socket.disconnect();
+    setTimeout(() => socket.connect(), 1000);
+  }
+
+  // Se o socket voltar depois de uma queda, entra de novo na mesma sala.
+  socket.on('connect', () => { if (jaEntrou && roomId) socket.emit('join-room', roomId); });
+
   socket.on('joined', (dados) => {
     souIniciador = dados.isInitiator;
     anotar(`Entrou na sala "${dados.roomId}" como ${souIniciador ? 'iniciador' : 'convidado'}.`);
     mostrarEstado('Na sala. Esperando a outra pessoa entrar…', 'espera');
-    criarConexao();
+    jaEntrou = true;
+    tentativasSalaCheia = 0;
+    if (peerConnection) abortarTransferenciasEmAndamento('a ligação está a ser refeita', true);
+    fecharConexao();
+    conexaoPronta = criarConexao();
   });
   socket.on('user-connected', async () => {
     anotar('A outra pessoa entrou na sala.');
+    await conexaoPronta;
     if (!souIniciador || !peerConnection) return;
     mostrarEstado('Abrindo a conexão direta…', 'espera');
     try {
@@ -602,6 +658,7 @@
     } catch (erro) { anotar('Falha ao criar oferta: ' + erro.message); }
   });
   socket.on('signal', async (sinal) => {
+    await conexaoPronta;
     if (!peerConnection) return;
     try {
       if (sinal.sdp) {
@@ -627,11 +684,17 @@
     mostrarEstado('A outra pessoa saiu da sala.', 'erro');
     tipoConexao.textContent = '';
     abortarTransferenciasEmAndamento('a outra pessoa saiu da sala', true);
+    // Fica à espera com uma ligação nova, pronta para quando ela voltar.
+    fecharConexao();
+    souIniciador = true;
+    conexaoPronta = criarConexao();
   });
 
   // --- WebRTC ----------------------------------------------------------------
   async function criarConexao() {
-    await credenciaisTurnProntas;
+    const geracao = geracaoConexao;
+    await buscarCredenciaisTurn(); // credenciais novas: as antigas expiram
+    if (geracao !== geracaoConexao) return; // entretanto pediram outra ligação
     peerConnection = new RTCPeerConnection(CONFIG_ICE);
     candidatosPendentes = [];
     canais = new Array(NUM_CANAIS).fill(null);
@@ -640,14 +703,20 @@
     peerConnection.onicecandidate = (e) => { if (e.candidate) socket.emit('signal', { roomId, signal: { candidate: e.candidate } }); };
     peerConnection.onconnectionstatechange = () => {
       anotar('Estado da conexão: ' + peerConnection.connectionState);
-      if (peerConnection.connectionState === 'failed') {
-        mostrarEstado('A conexão direta falhou. Tente outro código de sala.', 'erro');
-        abortarTransferenciasEmAndamento('a conexão caiu', true);
+      const estado = peerConnection.connectionState;
+      if (estado === 'failed') religar('a ligação falhou');
+      // 'disconnected' muitas vezes recupera sozinho: espera 15 s antes de refazer.
+      if (estado === 'disconnected') {
+        mostrarEstado('Rede instável, a aguardar…', 'espera');
+        clearTimeout(temporizadorQueda);
+        temporizadorQueda = setTimeout(() => religar('a rede não recuperou'), 15000);
       }
-      if (peerConnection.connectionState === 'disconnected' || peerConnection.connectionState === 'closed') {
-        abortarTransferenciasEmAndamento('a conexão foi perdida', true);
+      if (estado === 'connected') {
+        clearTimeout(temporizadorQueda);
+        tentativasReligar = 0;
+        if (canaisAbertos === NUM_CANAIS) mostrarEstado('Conexão direta estabelecida.', 'ok');
+        identificarTipoDeConexao();
       }
-      if (peerConnection.connectionState === 'connected') identificarTipoDeConexao();
     };
 
     if (souIniciador) {
@@ -838,6 +907,7 @@
     return new Promise((resolve, reject) => {
       const prazo = setTimeout(() => { canal.removeEventListener('bufferedamountlow', ouvir); reject(new Error('conexão parece ter caído')); }, PRAZO_BUFFER);
       function ouvir() { clearTimeout(prazo); resolve(); }
+      canal.addEventListener('close', () => { clearTimeout(prazo); reject(new Error('o canal fechou')); }, { once: true });
       canal.addEventListener('bufferedamountlow', ouvir, { once: true });
     });
   }
@@ -1056,6 +1126,7 @@
     const proximo = filaEnvio.shift();
     if (!proximo) return;
     enviandoAgora = true;
+    const geracaoDoEnvio = geracaoConexao;
     const { arquivo, cartao, cancelar, pausar, retomando } = proximo;
     atualizarCartao(cartao, 'enviando…', 0);
     desativarMover(cartao); // já saiu da fila — não faz mais sentido mover
@@ -1082,6 +1153,13 @@
     }
     atualizarCartao(cartao, retomando ? 'reconectando…' : 'enviando…', 0);
 
+    // A ligação pode ter caído enquanto se calculava a verificação.
+    if (geracaoDoEnvio !== geracaoConexao || !canais[0] || canais[0].readyState !== 'open') {
+      filaEnvio.unshift(proximo);
+      enviandoAgora = false;
+      if (canais.every((c) => c && c.readyState === 'open')) processarFila();
+      return;
+    }
     canais[0].send(JSON.stringify({ tipo: 'inicio', nome: arquivo.name, tamanho: arquivo.size, partes: NUM_CANAIS, hash: hashDoArquivo, retomando: !!retomando }));
 
     // Numa nova tentativa, espera um pouco a outra ponta dizer de onde
