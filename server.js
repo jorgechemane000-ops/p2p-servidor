@@ -41,7 +41,35 @@ const STUN_PADRAO = [
   { urls: 'stun:stun1.l.google.com:19302' }
 ];
 
+// Chave de uma credencial TURN (plano grátis Open Relay). Se existir no
+// Render, é usada em primeiro lugar; se não, segue o método da Secret Key.
+const METERED_API_KEY = process.env.METERED_API_KEY;
+
+// Limite simples para ninguém gastar a quota pedindo credenciais sem parar:
+// no máximo 30 pedidos por endereço IP a cada 10 minutos.
+app.set('trust proxy', 1); // o Render fica à frente do servidor
+let pedidos = new Map();
+setInterval(() => { pedidos = new Map(); }, 10 * 60 * 1000);
+
 app.get('/turn-credentials', async (req, res) => {
+  res.set('Access-Control-Allow-Origin', '*'); // o app do Windows abre de um arquivo local
+  const total = (pedidos.get(req.ip) || 0) + 1;
+  pedidos.set(req.ip, total);
+  if (total > 30) return res.status(429).json({ iceServers: STUN_PADRAO });
+
+  if (METERED_APP_NAME && METERED_API_KEY) {
+    try {
+      const resposta = await fetch(`https://${METERED_APP_NAME}.metered.live/api/v1/turn/credentials?apiKey=${encodeURIComponent(METERED_API_KEY)}`);
+      if (!resposta.ok) throw new Error('Metered respondeu HTTP ' + resposta.status);
+      const lista = await resposta.json();
+      if (!Array.isArray(lista) || lista.length === 0) throw new Error('resposta sem servidores');
+      console.log('[TURN] Credenciais obtidas com a API Key.');
+      return res.json({ iceServers: lista });
+    } catch (erro) {
+      console.error('[!] API Key falhou:', erro.message);
+    }
+  }
+
   // Sem as duas variáveis configuradas no Render, respondemos só com STUN
   // (sem TURN) — a conexão direta continua funcionando normalmente; só a
   // opção de retransmissor fica indisponível até isso ser configurado.
