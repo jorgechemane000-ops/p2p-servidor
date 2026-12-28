@@ -334,6 +334,7 @@
   let canaisAbertos = 0;
   let candidatosPendentes = [];
   let resolverAck = null;
+  let resolverRetomada = null; // espera a resposta 'retomar-de' ao reenviar um arquivo que ficou pela metade
   let recebendo = null; // { info, dados: Uint8Array, posicoes[], totalRecebido, pendentes... }
 
   const el = (id) => document.getElementById(id);
@@ -561,13 +562,22 @@
     };
   }
 
-  function abortarTransferenciasEmAndamento(motivo) {
+  function abortarTransferenciasEmAndamento(motivo, recuperavel) {
     if (resolverAck) { resolverAck.reject(new Error(motivo)); resolverAck = null; }
+    if (resolverRetomada) { resolverRetomada.reject(new Error(motivo)); resolverRetomada = null; }
     if (recebendo) {
       const alvo = recebendo;
-      recebendo = null;
-      atualizarCartao(alvo.cartao, 'falhou: ' + motivo, null, 'erro');
-      anotar('Recebimento de ' + alvo.nome + ' interrompido: ' + motivo);
+      if (recuperavel) {
+        // Mantém o que já chegou (fica na memória desta página). Se a outra
+        // pessoa reenviar este mesmo arquivo avisando que é uma retomada,
+        // iniciarRecebimento() reconhece e continua daqui.
+        atualizarCartao(alvo.cartao, 'conexão caiu — retoma ao reconectar', null, 'pausado');
+        anotar('Recebimento de ' + alvo.nome + ' pausado: ' + motivo);
+      } else {
+        recebendo = null;
+        atualizarCartao(alvo.cartao, 'falhou: ' + motivo, null, 'erro');
+        anotar('Recebimento de ' + alvo.nome + ' interrompido: ' + motivo);
+      }
     }
   }
 
@@ -616,7 +626,7 @@
     anotar('A outra pessoa saiu.');
     mostrarEstado('A outra pessoa saiu da sala.', 'erro');
     tipoConexao.textContent = '';
-    abortarTransferenciasEmAndamento('a outra pessoa saiu da sala');
+    abortarTransferenciasEmAndamento('a outra pessoa saiu da sala', true);
   });
 
   // --- WebRTC ----------------------------------------------------------------
@@ -632,10 +642,10 @@
       anotar('Estado da conexão: ' + peerConnection.connectionState);
       if (peerConnection.connectionState === 'failed') {
         mostrarEstado('A conexão direta falhou. Tente outro código de sala.', 'erro');
-        abortarTransferenciasEmAndamento('a conexão caiu');
+        abortarTransferenciasEmAndamento('a conexão caiu', true);
       }
       if (peerConnection.connectionState === 'disconnected' || peerConnection.connectionState === 'closed') {
-        abortarTransferenciasEmAndamento('a conexão foi perdida');
+        abortarTransferenciasEmAndamento('a conexão foi perdida', true);
       }
       if (peerConnection.connectionState === 'connected') identificarTipoDeConexao();
     };
@@ -697,6 +707,7 @@
       const aviso = JSON.parse(dado);
       if (aviso.tipo === 'inicio') iniciarRecebimento(aviso);
       if (aviso.tipo === 'ack' && resolverAck) { resolverAck.resolve(aviso); resolverAck = null; }
+      if (aviso.tipo === 'retomar-de' && resolverRetomada) { resolverRetomada.resolve(aviso.posicoes); resolverRetomada = null; }
       if (aviso.tipo === 'cancelar') cancelarRecebimentoAtual();
       if (aviso.tipo === 'texto') receberTextoRapido(aviso.valor);
     } else {
@@ -715,6 +726,30 @@
   // --- Recepção: acumula em memória (sem acesso a disco no navegador) e,
   // ao terminar, monta um Blob e aciona o download normal do navegador.
   function iniciarRecebimento(aviso) {
+    // Pode ser a continuação de um recebimento que ficou pela metade. Só
+    // retoma se o remetente avisou que isto é uma retomada E é o mesmo
+    // arquivo (nome + tamanho + hash). Um envio novo recomeça limpo.
+    if (
+      recebendo &&
+      recebendo.totalRecebido < recebendo.tamanho &&
+      recebendo.nome === aviso.nome &&
+      recebendo.tamanho === aviso.tamanho &&
+      recebendo.hashEsperado === (aviso.hash || null) &&
+      aviso.retomando === true
+    ) {
+      const pct = Math.round((recebendo.totalRecebido / recebendo.tamanho) * 100);
+      anotar('Retomando recebimento de ' + aviso.nome + ' de onde parou (' + pct + '% já estava aqui).');
+      atualizarCartao(recebendo.cartao, 'recebendo…', pct);
+      if (canais[0] && canais[0].readyState === 'open') {
+        canais[0].send(JSON.stringify({ tipo: 'retomar-de', posicoes: recebendo.posicoes }));
+      }
+      return;
+    }
+    if (recebendo && recebendo.totalRecebido < recebendo.tamanho) {
+      atualizarCartao(recebendo.cartao, 'interrompido — substituído por um novo envio', null, 'erro');
+      anotar('Recebimento anterior de ' + recebendo.nome + ' descartado (começou um novo envio).');
+    }
+
     recebimentoVazio.style.display = 'none';
     const cartao = criarCartaoArquivo(aviso.nome, aviso.tamanho);
     listaRecebimento.prepend(cartao.elemento);
@@ -812,8 +847,8 @@
       catch (erro) { if (t === 4) throw erro; await esperarBufferLiberar(canal); }
     }
   }
-  async function enviarParte(arquivo, parte, canal, aoEnviarBytes, cancelar, pausar) {
-    let posicao = parte.inicio;
+  async function enviarParte(arquivo, parte, canal, aoEnviarBytes, cancelar, pausar, posicaoInicial) {
+    let posicao = (posicaoInicial != null) ? posicaoInicial : parte.inicio;
     while (posicao < parte.fim) {
       if (cancelar && cancelar.pedido) throw new Error('cancelado pelo usuário');
       if (pausar) await pausar.aguardar();
@@ -989,7 +1024,7 @@
     processarFila();
   }
 
-  function adicionarBotaoTentarNovamente(cartao, arquivo) {
+  function adicionarBotaoTentarNovamente(cartao, arquivo, podeRetomar, hashCalculado) {
     if (cartao.elemento.querySelector('.btn-retry')) return;
     const b = document.createElement('button');
     b.className = 'secundario btn-retry';
@@ -1003,7 +1038,7 @@
 
       const cancelar = { pedido: false };
       const pausar = criarControlePausa();
-      const item = { arquivo, cartao, cancelar, pausar };
+      const item = { arquivo, cartao, cancelar, pausar, retomando: !!podeRetomar, hashCalculado: hashCalculado || null };
       montarControlesDeItem(item);
 
       filaEnvio.push(item);
@@ -1021,7 +1056,7 @@
     const proximo = filaEnvio.shift();
     if (!proximo) return;
     enviandoAgora = true;
-    const { arquivo, cartao, cancelar, pausar } = proximo;
+    const { arquivo, cartao, cancelar, pausar, retomando } = proximo;
     atualizarCartao(cartao, 'enviando…', 0);
     desativarMover(cartao); // já saiu da fila — não faz mais sentido mover
     const botaoPausar = cartao.elemento.querySelector('.btn-pausar');
@@ -1034,20 +1069,42 @@
     // inteiro para a memória por um instante — tudo bem para fotos, vídeos
     // e documentos comuns; para arquivos enormes isso pode pesar um pouco
     // mais no navegador do celular.
-    let hashDoArquivo = null;
-    atualizarCartao(cartao, 'calculando verificação…', 0);
-    try {
-      const bufferCompleto = await arquivo.arrayBuffer();
-      hashDoArquivo = await calcularHashBytes(new Uint8Array(bufferCompleto));
-    } catch (erro) {
-      anotar('Não foi possível calcular a verificação de ' + arquivo.name + ': ' + erro.message);
+    let hashDoArquivo = proximo.hashCalculado || null; // numa nova tentativa reaproveita, sem reler o arquivo todo
+    if (!hashDoArquivo) {
+      atualizarCartao(cartao, 'calculando verificação…', 0);
+      try {
+        const bufferCompleto = await arquivo.arrayBuffer();
+        hashDoArquivo = await calcularHashBytes(new Uint8Array(bufferCompleto));
+      } catch (erro) {
+        anotar('Não foi possível calcular a verificação de ' + arquivo.name + ': ' + erro.message);
+      }
+      proximo.hashCalculado = hashDoArquivo;
+    }
+    atualizarCartao(cartao, retomando ? 'reconectando…' : 'enviando…', 0);
+
+    canais[0].send(JSON.stringify({ tipo: 'inicio', nome: arquivo.name, tamanho: arquivo.size, partes: NUM_CANAIS, hash: hashDoArquivo, retomando: !!retomando }));
+
+    // Numa nova tentativa, espera um pouco a outra ponta dizer de onde
+    // continuar. Sem resposta, segue do zero (sem travar esperando).
+    let posicoesRetomada = null;
+    if (retomando) {
+      anotar('Verificando com a outra pessoa de onde retomar ' + arquivo.name + '…');
+      try {
+        posicoesRetomada = await new Promise((resolve, reject) => {
+          const prazo = setTimeout(() => { resolverRetomada = null; reject(new Error('sem resposta')); }, 8000);
+          resolverRetomada = { resolve: (p) => { clearTimeout(prazo); resolve(p); }, reject: (e) => { clearTimeout(prazo); reject(e); } };
+        });
+        anotar('Retomando ' + arquivo.name + ' de onde parou.');
+      } catch (erro) {
+        anotar('Não deu pra confirmar retomada de ' + arquivo.name + ' — enviando do zero.');
+      }
     }
     atualizarCartao(cartao, 'enviando…', 0);
 
-    canais[0].send(JSON.stringify({ tipo: 'inicio', nome: arquivo.name, tamanho: arquivo.size, partes: NUM_CANAIS, hash: hashDoArquivo }));
-
     const mostrarProgresso = progressoComLimite();
-    let totalEnviado = 0;
+    let totalEnviado = posicoesRetomada
+      ? posicoesRetomada.reduce((soma, pos, i) => soma + Math.max(0, pos - partes[i].inicio), 0)
+      : 0;
     const registrarProgresso = (bytes) => {
       totalEnviado += bytes;
       mostrarProgresso(cartao, 'enviando', Math.round((totalEnviado / arquivo.size) * 100));
@@ -1060,7 +1117,7 @@
     };
 
     try {
-      await Promise.all(partes.map((parte, i) => enviarParte(arquivo, parte, canais[i], registrarProgresso, cancelar, pausar)));
+      await Promise.all(partes.map((parte, i) => enviarParte(arquivo, parte, canais[i], registrarProgresso, cancelar, pausar, posicoesRetomada ? posicoesRetomada[i] : null)));
       canais[0].send(JSON.stringify({ tipo: 'fim' }));
       const resultadoAck = await new Promise((resolve, reject) => {
         const prazo = setTimeout(() => { resolverAck = null; reject(new Error('o destinatário não confirmou a tempo')); }, calcularPrazoAck(arquivo.size));
@@ -1084,7 +1141,9 @@
       } else {
         atualizarCartao(cartao, 'falhou: ' + erro.message, null, 'erro');
         anotar('Erro no envio de ' + arquivo.name + ': ' + erro.message);
-        adicionarBotaoTentarNovamente(cartao, arquivo);
+        // Se chegou corrompido, o destino já terminou e descartou o parcial: recomeça limpo.
+        // Nos outros casos (queda, travada) o destino pode ter o parcial: tenta retomar.
+        adicionarBotaoTentarNovamente(cartao, arquivo, !erro.message.includes('corrompido'), proximo.hashCalculado);
       }
     } finally {
       enviandoAgora = false;
