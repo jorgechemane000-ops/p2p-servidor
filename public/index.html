@@ -311,8 +311,8 @@
   }
   
   const TAMANHO_BLOCO = 256 * 1024;
-  let LIMITE_BUFFER = 4 * 1024 * 1024;
-  let PRAZO_BUFFER = 20000;
+  let LIMITE_BUFFER = 1 * 1024 * 1024;
+  let PRAZO_BUFFER = 60000;
   let usandoRelay = false;
   const BASE_ACK_DIRETO = 30000;
   const BASE_ACK_RELAY = 90000;
@@ -747,13 +747,13 @@
       tipoConexao.className = usaRelay ? 'retransmitida' : 'direta';
       if (usaRelay) {
         usandoRelay = true;
-        LIMITE_BUFFER = 1 * 1024 * 1024;
+        LIMITE_BUFFER = 512 * 1024;
         PRAZO_BUFFER = 60000;
         anotar('Via retransmissor — ajustando o ritmo de envio para ser mais tolerante.');
       } else {
         usandoRelay = false;
-        LIMITE_BUFFER = 4 * 1024 * 1024;
-        PRAZO_BUFFER = 20000;
+        LIMITE_BUFFER = 1 * 1024 * 1024;
+        PRAZO_BUFFER = 60000;
       }
     } catch (erro) { /* não crítico */ }
   }
@@ -905,10 +905,26 @@
 
   function esperarBufferLiberar(canal) {
     return new Promise((resolve, reject) => {
-      const prazo = setTimeout(() => { canal.removeEventListener('bufferedamountlow', ouvir); reject(new Error('conexão parece ter caído')); }, PRAZO_BUFFER);
-      function ouvir() { clearTimeout(prazo); resolve(); }
-      canal.addEventListener('close', () => { clearTimeout(prazo); reject(new Error('o canal fechou')); }, { once: true });
-      canal.addEventListener('bufferedamountlow', ouvir, { once: true });
+      if (canal.readyState !== 'open') return reject(new Error('o canal fechou'));
+      if (canal.bufferedAmount <= canal.bufferedAmountLowThreshold) return resolve();
+      // Só desiste se a fila ficar PRAZO_BUFFER sem diminuir nada.
+      // Rede lenta, mas a andar, já não conta como falha.
+      let anterior = canal.bufferedAmount;
+      let ultimoAvanco = Date.now();
+      const acabar = (erro) => {
+        clearInterval(vigia);
+        canal.removeEventListener('bufferedamountlow', ouvir);
+        canal.removeEventListener('close', fechou);
+        if (erro) reject(erro); else resolve();
+      };
+      const ouvir = () => acabar();
+      const fechou = () => acabar(new Error('o canal fechou'));
+      const vigia = setInterval(() => {
+        if (canal.bufferedAmount < anterior) { anterior = canal.bufferedAmount; ultimoAvanco = Date.now(); }
+        else if (Date.now() - ultimoAvanco > PRAZO_BUFFER) acabar(new Error('conexão parece ter caído (sem resposta do canal)'));
+      }, 500);
+      canal.addEventListener('bufferedamountlow', ouvir);
+      canal.addEventListener('close', fechou);
     });
   }
   async function enviarComRetentativa(canal, pedaco) {
@@ -917,15 +933,17 @@
       catch (erro) { if (t === 4) throw erro; await esperarBufferLiberar(canal); }
     }
   }
-  async function enviarParte(arquivo, parte, canal, aoEnviarBytes, cancelar, pausar, posicaoInicial) {
+  async function enviarParte(arquivo, parte, canal, aoEnviarBytes, cancelar, pausar, posicaoInicial, grupo) {
     let posicao = (posicaoInicial != null) ? posicaoInicial : parte.inicio;
     while (posicao < parte.fim) {
+      if (grupo && grupo.falhou) throw new Error('envio interrompido');
       if (cancelar && cancelar.pedido) throw new Error('cancelado pelo usuário');
       if (pausar) await pausar.aguardar();
       if (cancelar && cancelar.pedido) throw new Error('cancelado pelo usuário');
       if (canal.bufferedAmount > LIMITE_BUFFER) await esperarBufferLiberar(canal);
       const fim = Math.min(posicao + TAMANHO_BLOCO, parte.fim);
       const pedaco = await arquivo.slice(posicao, fim).arrayBuffer();
+      if (grupo && grupo.falhou) throw new Error('envio interrompido');
       await enviarComRetentativa(canal, pedaco);
       posicao += pedaco.byteLength;
       aoEnviarBytes(pedaco.byteLength);
@@ -1183,10 +1201,19 @@
     let totalEnviado = posicoesRetomada
       ? posicoesRetomada.reduce((soma, pos, i) => soma + Math.max(0, pos - partes[i].inicio), 0)
       : 0;
-    const registrarProgresso = (bytes) => {
-      totalEnviado += bytes;
-      mostrarProgresso(cartao, 'enviando', Math.round((totalEnviado / arquivo.size) * 100));
+    const jaConfirmados = totalEnviado;
+    const grupo = { falhou: false };
+    // Desconta o que ainda está na fila de saída: sem isto, quem envia
+    // mostra muito mais avanço do que quem recebe.
+    const atualizarProgresso = () => {
+      if (pausar && pausar.pausado) return;
+      const naFila = canais.reduce((soma, c) => soma + (c ? c.bufferedAmount : 0), 0);
+      const saiu = Math.max(jaConfirmados, totalEnviado - naFila);
+      const pct = Math.min(99, Math.floor((saiu / arquivo.size) * 100));
+      mostrarProgresso(cartao, 'enviando', pct);
     };
+    const registrarProgresso = (bytes) => { totalEnviado += bytes; atualizarProgresso(); };
+    const relogioProgresso = setInterval(atualizarProgresso, 500);
     const removerControlesDeEnvio = () => {
       const c = cartao.elemento.querySelector('.btn-cancelar');
       if (c) c.remove();
@@ -1195,7 +1222,7 @@
     };
 
     try {
-      await Promise.all(partes.map((parte, i) => enviarParte(arquivo, parte, canais[i], registrarProgresso, cancelar, pausar, posicoesRetomada ? posicoesRetomada[i] : null)));
+      await Promise.all(partes.map((parte, i) => enviarParte(arquivo, parte, canais[i], registrarProgresso, cancelar, pausar, posicoesRetomada ? posicoesRetomada[i] : null, grupo).catch((e) => { grupo.falhou = true; throw e; })));
       canais[0].send(JSON.stringify({ tipo: 'fim' }));
       const resultadoAck = await new Promise((resolve, reject) => {
         const prazo = setTimeout(() => { resolverAck = null; reject(new Error('o destinatário não confirmou a tempo')); }, calcularPrazoAck(arquivo.size));
@@ -1204,12 +1231,14 @@
       if (resultadoAck && resultadoAck.integro === false) {
         throw new Error('o arquivo chegou corrompido no destino — tente enviar de novo');
       }
+      clearInterval(relogioProgresso);
       atualizarCartao(cartao, 'enviado', 100, 'ok');
       removerControlesDeEnvio();
       marcarConcluidoNaLeva();
       anotar('Enviado: ' + arquivo.name);
       notificar('Arquivo enviado', arquivo.name + ' chegou ao destino.');
     } catch (erro) {
+      clearInterval(relogioProgresso);
       removerControlesDeEnvio();
       if (erro.message === 'cancelado pelo usuário') {
         atualizarCartao(cartao, 'cancelado', null, 'erro');
