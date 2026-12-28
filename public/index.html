@@ -311,12 +311,12 @@
   }
   
   const TAMANHO_BLOCO = 256 * 1024;
-  let LIMITE_BUFFER = 1 * 1024 * 1024;
+  let LIMITE_BUFFER = 4 * 1024 * 1024;
   let PRAZO_BUFFER = 60000;
   let usandoRelay = false;
   const BASE_ACK_DIRETO = 30000;
   const BASE_ACK_RELAY = 90000;
-  const MS_POR_MB_DIRETO = 1000;
+  const MS_POR_MB_DIRETO = 5000;
   const MS_POR_MB_RELAY = 6000;
   const PRAZO_ACK_MAXIMO = 20 * 60 * 1000;
   function calcularPrazoAck(tamanhoBytes) {
@@ -747,12 +747,12 @@
       tipoConexao.className = usaRelay ? 'retransmitida' : 'direta';
       if (usaRelay) {
         usandoRelay = true;
-        LIMITE_BUFFER = 512 * 1024;
+        LIMITE_BUFFER = 1 * 1024 * 1024;
         PRAZO_BUFFER = 60000;
         anotar('Via retransmissor — ajustando o ritmo de envio para ser mais tolerante.');
       } else {
         usandoRelay = false;
-        LIMITE_BUFFER = 1 * 1024 * 1024;
+        LIMITE_BUFFER = 4 * 1024 * 1024;
         PRAZO_BUFFER = 60000;
       }
     } catch (erro) { /* não crítico */ }
