@@ -216,68 +216,477 @@
 
   .vazio { color: var(--tinta-fraca); font-size: 13px; font-style: italic; }
   #rodape { text-align: center; color: var(--tinta-fraca); font-size: 11px; margin-top: 12px; opacity: .65; }
+
+  /* --- Novo desenho de ecrãs (alinhado ao mockup Sinapse) ---------------- */
+  :root {
+    --fundo: #0b0f19;
+    --painel: #151b2b;
+    --painel-alto: #1b2338;
+    --linha: #2a3348;
+    --linha-botao: #475569;
+    --tinta: #f1f5f9;
+    --tinta-fraca: #a7b0c4;
+    --ciano: #22d3ee;
+    --ciano-tinta: #06121a;
+  }
+  body {
+    max-width: 480px;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 20px 20px 32px;
+    font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--fundo);
+    display: flex;
+    flex-direction: column;
+  }
+  .barra-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .marca-topo { display: flex; align-items: center; gap: 10px; }
+  .marca-topo .logo { width: 30px; height: 30px; border-radius: 9px; }
+  .marca-topo strong { font-size: 20px; font-weight: 700; color: var(--tinta); letter-spacing: -0.02em; }
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--tinta-fraca);
+    white-space: nowrap;
+  }
+  .status-pill .ponto-topo {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--tinta-fraca); flex: none;
+  }
+  .status-pill.ok { color: var(--ok); }
+  .status-pill.ok .ponto-topo { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+  .status-pill.espera { color: var(--ciano); }
+  .status-pill.espera .ponto-topo { background: var(--ciano); }
+  .status-pill.erro { color: var(--erro); }
+  .status-pill.erro .ponto-topo { background: var(--erro); }
+
+  .tela { display: none; flex: 1; flex-direction: column; }
+  .tela.ativa { display: flex; }
+  .tela-central {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 18px;
+    padding: 8px 0 20px;
+  }
+  .titulo-tela {
+    font-size: 30px;
+    line-height: 1.18;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--tinta);
+    margin: 0;
+  }
+  .sub-tela {
+    color: var(--tinta-fraca);
+    font-size: 15px;
+    margin: -6px 0 0;
+    line-height: 1.48;
+  }
+  .cartao-ui {
+    background: var(--painel);
+    border: 1px solid var(--linha);
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  button.btn-primario,
+  button.btn-secundario-ui,
+  button.cartao-acao {
+    min-height: 48px;
+    padding: 0 22px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 15.5px;
+    font-family: inherit;
+    cursor: pointer;
+    width: 100%;
+  }
+  button.btn-primario {
+    background: var(--ciano);
+    color: var(--ciano-tinta);
+    border: 0;
+  }
+  button.btn-secundario-ui {
+    background: transparent;
+    color: var(--tinta);
+    border: 1px solid var(--linha-botao);
+  }
+  button.btn-primario:disabled, button.btn-secundario-ui:disabled {
+    background: var(--linha); color: var(--tinta-fraca); border-color: transparent;
+  }
+  button.cartao-acao {
+    min-height: 84px;
+    padding: 18px 20px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    text-align: left;
+  }
+  button.cartao-acao.primario { background: var(--ciano); color: var(--ciano-tinta); border: 0; }
+  button.cartao-acao.secundario-card { background: var(--painel); color: var(--tinta); border: 1px solid var(--linha-botao); }
+  button.cartao-acao .acao-icone { font-size: 24px; width: 32px; text-align: center; flex: none; }
+  button.cartao-acao .acao-titulo { font-size: 18px; font-weight: 700; display: block; }
+  button.cartao-acao .acao-desc { font-size: 13px; font-weight: 500; opacity: .82; display: block; margin-top: 2px; }
+
+  button.btn-voltar {
+    align-self: flex-start;
+    background: transparent;
+    border: 1px solid var(--linha);
+    color: var(--tinta-fraca);
+    border-radius: 10px;
+    padding: 7px 14px;
+    font-size: 13.5px;
+    font-weight: 600;
+    min-height: 36px;
+    width: auto;
+  }
+  .codigo-destaque {
+    font-family: Consolas, "SF Mono", ui-monospace, monospace;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    color: var(--tinta);
+    text-align: center;
+    background: var(--fundo);
+    border: 1px solid var(--linha);
+    border-radius: 12px;
+    padding: 14px 12px;
+    user-select: all;
+  }
+  .linha-acoes-codigo { display: flex; gap: 10px; }
+  .linha-acoes-codigo > button { flex: 1; padding: 0 12px; }
+  #campoSala {
+    min-height: 50px;
+    font-size: 18px;
+    font-family: Consolas, "SF Mono", ui-monospace, monospace;
+    letter-spacing: .04em;
+    text-align: center;
+    border-radius: 12px;
+    border: 1px solid var(--linha-botao);
+    background: var(--fundo);
+    color: var(--tinta);
+    padding: 10px 14px;
+    width: 100%;
+  }
+  .barra-sala {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .pill-aparelho {
+    background: var(--painel);
+    border: 1px solid var(--linha);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--tinta);
+  }
+  .pill-aparelho:empty { display: none; }
+  #estado {
+    border-radius: 12px;
+    background: var(--painel);
+    border: 1px solid var(--linha);
+    border-left: 3px solid var(--linha-botao);
+    padding: 11px 14px;
+    margin-bottom: 14px;
+  }
+  .painel {
+    background: var(--painel);
+    border: 1px solid var(--linha);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  button#botaoConectar {
+    background: var(--ciano);
+    color: var(--ciano-tinta);
+    border: 0;
+    border-radius: 12px;
+    min-height: 48px;
+    font-weight: 600;
+  }
+  button#botaoEnviarTexto {
+    background: transparent;
+    color: var(--tinta);
+    border: 1px solid var(--linha-botao);
+    min-height: 40px;
+    border-radius: 10px;
+  }
+  #dropzone {
+    border-radius: 14px;
+    padding: 26px 16px;
+  }
+  .aviso-memoria {
+    background: rgba(167,139,250,0.08);
+    border: 1px solid rgba(167,139,250,0.22);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 12.5px;
+    color: var(--tinta-fraca);
+    margin-top: 10px;
+  }
+  details.painel-detalhe {
+    background: var(--painel);
+    border: 1px solid var(--linha);
+    border-radius: 16px;
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+  details.painel-detalhe > summary {
+    padding: 14px 16px;
+    cursor: pointer;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--tinta-fraca);
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  details.painel-detalhe > summary::-webkit-details-marker { display: none; }
+  details.painel-detalhe > summary::after { content: '▾'; font-size: 14px; opacity: .7; }
+  details.painel-detalhe[open] > summary::after { content: '▴'; }
+  details.painel-detalhe > .detalhe-corpo { padding: 0 16px 16px; }
+  details.painel-detalhe #registro { margin-top: 0; border-radius: 10px; }
+  .link-discreto {
+    background: transparent;
+    border: 0;
+    color: var(--tinta-fraca);
+    font-size: 13.5px;
+    text-decoration: underline;
+    padding: 6px;
+    align-self: center;
+  }
+
+  /* --- Ecrã 4: Celular aceitar (fiel ao mockup 390x844) ----------------- */
+  #telaAceitar {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: var(--fundo);
+    padding: 24px;
+    overflow-y: auto;
+  }
+  #telaAceitar.ativa { display: flex; flex-direction: column; }
+  .aceitar-inner {
+    width: 100%;
+    max-width: 390px;
+    min-height: 100%;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .aceitar-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .aceitar-topo strong { font-size: 20px; color: var(--tinta); }
+  .aceitar-topo span { color: var(--tinta-fraca); font-size: 14px; }
+  .aceitar-centro {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 20px;
+  }
+  .aceitar-centro h1 {
+    font-size: 30px;
+    line-height: 1.18;
+    font-weight: 700;
+    margin: 0;
+    color: var(--tinta);
+    background: none;
+    -webkit-text-fill-color: initial;
+  }
+  .aceitar-cartao {
+    background: var(--painel);
+    border: 1px solid var(--linha);
+    border-radius: 16px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .aceitar-cartao strong {
+    font-size: 18px;
+    color: var(--tinta);
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .aceitar-cartao span { color: var(--tinta-fraca); font-size: 14.5px; }
+  .aceitar-aviso { color: var(--tinta-fraca); font-size: 14.5px; margin: 0; line-height: 1.45; }
+  .aceitar-aviso-grande {
+    color: #f5b942;
+    font-size: 13.5px;
+    margin: -8px 0 0;
+    line-height: 1.4;
+    display: none;
+  }
+  .aceitar-botoes { display: flex; flex-direction: column; gap: 12px; }
+  #rodape { margin-top: auto; padding-top: 10px; }
 </style>
 </head>
 <body>
 
-  <div class="cabecalho">
-    <div class="logo"><span></span></div>
-    <h1>Sinapse</h1>
-  </div>
-  <p class="subtitulo">Versão web — funciona direto no navegador do celular, sem instalar nada. Os arquivos vão direto para este aparelho ou para o outro, sem passar pela nuvem (na maioria das vezes).</p>
-
-  <div class="aviso">
-    Nesta versão, arquivos recebidos ficam na memória do navegador até o download começar — funciona bem para fotos, documentos e vídeos comuns. Para arquivos muito grandes, prefira o app do Windows.
-  </div>
-
-  <div id="estado"><span class="ponto"></span><span id="estadoTexto">Iniciando…</span><span id="tipoConexao"></span></div>
-
-  <section class="painel">
-    <h2>1. Entrar numa sala</h2>
-    <p style="color: var(--tinta-fraca); font-size: 12.5px; margin: -6px 0 10px;">Digite o código que a outra pessoa te mandou, ou gere um novo para compartilhar.</p>
-    <div class="linha">
-      <input type="text" id="campoSala" placeholder="Código da sala" autocomplete="off">
-      <button id="botaoNovoCodigo" class="secundario" type="button">🔀 Novo</button>
-      <button id="botaoCopiarCodigo" class="secundario" type="button">Copiar</button>
-      <button id="botaoQrCode" class="secundario" type="button">▦ QR</button>
+  <header class="barra-topo">
+    <div class="marca-topo">
+      <div class="logo"><span></span></div>
+      <strong>Sinapse</strong>
     </div>
-    <div class="linha" style="margin-top: 8px;">
-      <button id="botaoConectar" style="width: 100%;">Entrar na sala</button>
+    <span class="status-pill" id="pillTopo"><span class="ponto-topo"></span><span id="pillTopoTexto">A iniciar…</span></span>
+  </header>
+
+  <!-- Ecrã 1: Início -->
+  <main class="tela ativa" id="telaInicio">
+    <div class="tela-central">
+      <h1 class="titulo-tela">O que quer fazer?</h1>
+      <p class="sub-tela">Envie e receba ficheiros direto entre dois aparelhos, sem instalar nada.</p>
+
+      <button class="cartao-acao primario" id="botaoInicioEnviar" type="button">
+        <span class="acao-icone">↑</span>
+        <span>
+          <span class="acao-titulo">Enviar</span>
+          <span class="acao-desc">Gerar código e QR code</span>
+        </span>
+      </button>
+
+      <button class="cartao-acao secundario-card" id="botaoInicioReceber" type="button">
+        <span class="acao-icone">↓</span>
+        <span>
+          <span class="acao-titulo">Receber</span>
+          <span class="acao-desc">Digitar o código da sala</span>
+        </span>
+      </button>
+
+      <div class="salas-recentes" id="salasRecentesInicio" style="display:none; justify-content:center;"></div>
     </div>
-    <div class="salas-recentes" id="salasRecentes" style="display:none;"></div>
-    <div id="areaQrCode" style="display:none; margin-top: 12px; text-align: center;">
-      <div style="display: inline-block; background: #fff; padding: 8px; border-radius: 10px;">
-        <img id="imagemQrCode" width="180" height="180" alt="QR code para entrar na sala">
+  </main>
+
+  <!-- Ecrã 2: Ligar -->
+  <main class="tela" id="telaLigar">
+    <button class="btn-voltar" id="botaoVoltarLigar" type="button">← Voltar</button>
+    <div class="tela-central">
+      <h1 class="titulo-tela" id="tituloLigar">Digite o código da sala</h1>
+      <p class="sub-tela" id="subLigar">Escreva o código que aparece no outro aparelho.</p>
+
+      <div class="cartao-ui" id="blocoEnviarSala" style="display:none;">
+        <div id="areaQrCode" style="display:block; text-align:center;">
+          <div style="display:inline-block; background:#fff; padding:10px; border-radius:14px;">
+            <img id="imagemQrCode" width="180" height="180" alt="QR code para entrar na sala" style="display:block;">
+          </div>
+        </div>
+        <div class="codigo-destaque" id="codigoDestaque">---</div>
+        <div class="linha-acoes-codigo">
+          <button id="botaoCopiarCodigo" class="btn-primario" type="button">Copiar</button>
+          <button id="botaoNovoCodigo" class="btn-secundario-ui" type="button">Novo código</button>
+        </div>
+        <button id="botaoAlternarParaReceber" class="link-discreto" type="button">Já tenho um código</button>
       </div>
-      <p style="color: var(--tinta-fraca); font-size: 11.5px; margin: 6px 0 0;">A outra pessoa aponta a câmera e já entra nesta sala.</p>
-    </div>
-  </section>
 
-  <section class="painel">
-    <h2>2. Enviar arquivos</h2>
-    <div id="dropzone">
-      <strong>Toque aqui</strong> para escolher fotos, vídeos ou documentos
-      <input type="file" id="campoArquivo" multiple style="display:none">
-    </div>
-    <div id="resumoFila"></div>
-    <div class="lista-arquivos" id="listaEnvio">
-      <p class="vazio" id="envioVazio">Nenhum arquivo enviado ainda.</p>
-    </div>
-    <div class="linha-texto-rapido">
-      <input type="text" id="campoTextoRapido" placeholder="Ou mande um texto/link rápido…" maxlength="4000" autocomplete="off">
-      <button id="botaoEnviarTexto" class="secundario" type="button">Enviar</button>
-    </div>
-  </section>
+      <div class="cartao-ui" id="blocoReceberSala">
+        <input type="text" id="campoSala" placeholder="Ex.: abc-def-ghi" autocomplete="off">
+        <button id="botaoConectar" class="btn-primario" type="button">Entrar na sala</button>
+        <button id="botaoQrCode" class="btn-secundario-ui" type="button" style="display:none;">Mostrar QR code</button>
+        <div class="salas-recentes" id="salasRecentes" style="display:none; justify-content:center;"></div>
+      </div>
 
-  <section class="painel">
-    <h2>3. Recebidos</h2>
-    <div class="lista-arquivos" id="listaRecebimento">
-      <p class="vazio" id="recebimentoVazio">Nenhum arquivo recebido ainda.</p>
+      <div id="estadoLigar" style="text-align:center; color:var(--tinta-fraca); font-size:14px;">A preparar…</div>
     </div>
-  </section>
+  </main>
 
-  <div id="registro"></div>
-  <div id="rodape">Sinapse (web) — mesma sala e mesmo código funcionam com o app do Windows</div>
+  <!-- Ecrã 3: Principal (ligado) -->
+  <main class="tela" id="telaPrincipal">
+    <div class="barra-sala">
+      <button class="btn-voltar" id="botaoVoltarPrincipal" type="button">← Trocar sala</button>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <span class="pill-aparelho" id="salaAtualPill"></span>
+        <span class="pill-aparelho" id="nomePeerPill"></span>
+      </div>
+    </div>
+
+    <div id="estado"><span class="ponto"></span><span id="estadoTexto">Iniciando…</span><span id="tipoConexao"></span></div>
+
+    <section class="painel">
+      <h2>Enviar arquivos</h2>
+      <div id="dropzone">
+        <strong>Toque aqui</strong> para escolher fotos, vídeos ou documentos
+        <input type="file" id="campoArquivo" multiple style="display:none">
+      </div>
+      <div id="resumoFila"></div>
+      <div class="lista-arquivos" id="listaEnvio">
+        <p class="vazio" id="envioVazio">Nenhum arquivo enviado ainda.</p>
+      </div>
+      <div class="linha-texto-rapido">
+        <input type="text" id="campoTextoRapido" placeholder="Ou mande um texto/link rápido…" maxlength="4000" autocomplete="off">
+        <button id="botaoEnviarTexto" class="secundario" type="button">Enviar</button>
+      </div>
+    </section>
+
+    <section class="painel">
+      <h2>Recebidos</h2>
+      <div class="lista-arquivos" id="listaRecebimento">
+        <p class="vazio" id="recebimentoVazio">Nenhum arquivo recebido ainda.</p>
+      </div>
+      <div class="aviso-memoria">
+        No navegador, ficheiros recebidos ficam em memória até descarregar. Para ficheiros muito grandes, prefira o app do Windows.
+      </div>
+    </section>
+
+    <details class="painel-detalhe" id="detalheRegistro">
+      <summary>Registo técnico</summary>
+      <div class="detalhe-corpo">
+        <div id="registro"></div>
+      </div>
+    </details>
+  </main>
+
+  <!-- Ecrã 4: Celular aceitar (fiel ao mockup Sinapse) -->
+  <div id="telaAceitar" role="dialog" aria-modal="true" aria-labelledby="tituloAceitar">
+    <div class="aceitar-inner">
+      <div class="aceitar-topo">
+        <strong>Sinapse</strong>
+        <span id="statusAceitar">● Ligado</span>
+      </div>
+      <div class="aceitar-centro">
+        <h1 id="tituloAceitar">Receber este arquivo?</h1>
+        <div class="aceitar-cartao">
+          <strong id="aceitarNomeArquivo">arquivo</strong>
+          <span id="aceitarMetaArquivo">0 MB</span>
+        </div>
+        <p class="aceitar-aviso">Se estiver com dados móveis, este arquivo vai gastar dados.</p>
+        <p class="aceitar-aviso-grande" id="aceitarAvisoGrande">Atenção: ficheiro grande — no navegador ele fica em memória até descarregar.</p>
+        <div class="aceitar-botoes">
+          <button id="botaoAceitarArquivo" class="btn-primario" type="button">Aceitar</button>
+          <button id="botaoRecusarArquivo" class="btn-secundario-ui" type="button">Recusar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="rodape">Sinapse (web) v1.12.0 — mesma sala e mesmo código funcionam com o app do Windows</div>
 
 <script src="/socket.io/socket.io.js"></script>
 <script>
@@ -346,7 +755,74 @@
   const listaRecebimento = el('listaRecebimento');
   const recebimentoVazio = el('recebimentoVazio');
 
-  function mostrarEstado(texto, tipo) { estadoTexto.textContent = texto; estado.className = tipo || ''; }
+  const pillTopo = el('pillTopo');
+  const pillTopoTexto = el('pillTopoTexto');
+  const estadoLigar = el('estadoLigar');
+
+  function mostrarEstado(texto, tipo) {
+    estadoTexto.textContent = texto;
+    estado.className = tipo || '';
+    if (estadoLigar) {
+      estadoLigar.textContent = texto;
+      estadoLigar.style.color = tipo === 'erro' ? 'var(--erro)' : tipo === 'ok' ? 'var(--ok)' : 'var(--tinta-fraca)';
+    }
+    if (pillTopo && pillTopoTexto) {
+      pillTopo.className = 'status-pill' + (tipo ? ' ' + tipo : '');
+      if (tipo === 'ok') pillTopoTexto.textContent = 'Ligado';
+      else if (tipo === 'erro') pillTopoTexto.textContent = 'Atenção';
+      else if (tipo === 'espera') pillTopoTexto.textContent = 'A ligar…';
+      else pillTopoTexto.textContent = 'Pronto';
+    }
+  }
+
+  function formatarVelocidade(bytesPorSegundo) {
+    if (!isFinite(bytesPorSegundo) || bytesPorSegundo <= 0) return '';
+    if (bytesPorSegundo < 1024 * 1024) return (bytesPorSegundo / 1024).toFixed(0) + ' KB/s';
+    return (bytesPorSegundo / 1024 / 1024).toFixed(1) + ' MB/s';
+  }
+
+  function formatarDuracaoEVelocidade(tamanhoBytes, ms) {
+    const seg = Math.max(0.1, ms / 1000);
+    const vel = formatarVelocidade(tamanhoBytes / seg);
+    const tempoTxt = seg >= 60 ? `${Math.floor(seg / 60)}m ${Math.round(seg % 60)}s` : `${seg.toFixed(1)} s`;
+    return `${formatar(tamanhoBytes)} em ${tempoTxt}${vel ? ' · ' + vel : ''}`;
+  }
+
+  const NOME_APARELHO = (() => {
+    const ua = navigator.userAgent || '';
+    if (/iPhone/i.test(ua)) return 'iPhone';
+    if (/iPad/i.test(ua)) return 'iPad';
+    if (/Android/i.test(ua)) return 'Android';
+    if (/Windows/i.test(ua)) return 'Windows (web)';
+    if (/Macintosh|Mac OS/i.test(ua)) return 'macOS (web)';
+    if (/Linux/i.test(ua)) return 'Linux (web)';
+    return 'Navegador';
+  })();
+
+  let peerAceitaOferta = false;
+  let nomeOutroAparelho = '';
+  let resolverOferta = null;
+  let ofertaAtualId = null;
+  let ofertaPendenteRecebimento = null;
+  let modoLigar = 'receber';
+  let telaAtual = 'inicio';
+
+  function irParaTela(nome) {
+    telaAtual = nome;
+    ['telaInicio', 'telaLigar', 'telaPrincipal'].forEach((id) => {
+      const node = el(id);
+      if (node) node.classList.remove('ativa');
+    });
+    const alvo = nome === 'inicio' ? 'telaInicio' : nome === 'ligar' ? 'telaLigar' : 'telaPrincipal';
+    el(alvo).classList.add('ativa');
+  }
+
+  function atualizarBadgeSala() {
+    const salaPill = el('salaAtualPill');
+    const peerPill = el('nomePeerPill');
+    if (salaPill) salaPill.textContent = roomId ? 'Sala: ' + roomId : '';
+    if (peerPill) peerPill.textContent = nomeOutroAparelho ? 'Ligado a: ' + nomeOutroAparelho : '';
+  }
   function anotar(texto) {
     const hora = new Date().toLocaleTimeString('pt-BR');
     registro.textContent += `${hora}  ${texto}\n`;
@@ -496,27 +972,32 @@
   }
 
   function desenharSalasRecentes() {
-    const contentor = el('salasRecentes');
-    if (!contentor) return;
     const lista = carregarSalasRecentes();
-    contentor.innerHTML = '';
-    if (lista.length === 0) { contentor.style.display = 'none'; return; }
-    contentor.style.display = 'flex';
+    ['salasRecentes', 'salasRecentesInicio'].forEach((id) => {
+      const contentor = el(id);
+      if (!contentor) return;
+      contentor.innerHTML = '';
+      if (lista.length === 0) { contentor.style.display = 'none'; return; }
+      contentor.style.display = 'flex';
 
-    const titulo = document.createElement('span');
-    titulo.className = 'salas-recentes-titulo';
-    titulo.textContent = 'Recentes:';
-    contentor.appendChild(titulo);
+      const titulo = document.createElement('span');
+      titulo.className = 'salas-recentes-titulo';
+      titulo.textContent = 'Recentes:';
+      contentor.appendChild(titulo);
 
-    for (const s of lista) {
-      const chip = document.createElement('button');
-      chip.type = 'button';
-      chip.className = 'chip-sala';
-      chip.textContent = s.codigo;
-      chip.title = 'Usado em ' + formatarData(s.quando);
-      chip.addEventListener('click', () => { el('campoSala').value = s.codigo; });
-      contentor.appendChild(chip);
-    }
+      for (const s of lista) {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'chip-sala';
+        chip.textContent = s.codigo;
+        chip.title = 'Usado em ' + formatarData(s.quando);
+        chip.addEventListener('click', () => {
+          el('campoSala').value = s.codigo;
+          if (id === 'salasRecentesInicio') abrirModoReceber(s.codigo);
+        });
+        contentor.appendChild(chip);
+      }
+    });
   }
   desenharSalasRecentes();
 
@@ -553,17 +1034,19 @@
   }
   function progressoComLimite() {
     let ultimo = 0;
-    return (cartao, prefixo, pct) => {
+    return (cartao, prefixo, pct, extra) => {
       const agora = Date.now();
       if (pct < 100 && agora - ultimo < 120) return;
       ultimo = agora;
-      atualizarCartao(cartao, `${prefixo}: ${pct}%`, pct);
+      atualizarCartao(cartao, `${prefixo}: ${pct}%${extra ? ' · ' + extra : ''}`, pct);
     };
   }
 
   function abortarTransferenciasEmAndamento(motivo, recuperavel) {
     if (resolverAck) { resolverAck.reject(new Error(motivo)); resolverAck = null; }
     if (resolverRetomada) { resolverRetomada.reject(new Error(motivo)); resolverRetomada = null; }
+    if (resolverOferta) { resolverOferta.reject(new Error(motivo)); resolverOferta = null; ofertaAtualId = null; }
+    if (!recuperavel) fecharTelaAceitar();
     if (recebendo) {
       const alvo = recebendo;
       if (recuperavel) {
@@ -608,6 +1091,9 @@
     canais.forEach((c) => { if (c) { c.onmessage = null; c.onopen = null; c.close(); } });
     canais = new Array(NUM_CANAIS).fill(null);
     canaisAbertos = 0;
+    peerAceitaOferta = false;
+    nomeOutroAparelho = '';
+    atualizarBadgeSala();
     if (peerConnection) {
       peerConnection.onconnectionstatechange = null;
       peerConnection.onicecandidate = null;
@@ -764,7 +1250,20 @@
     canal.onopen = () => {
       canaisAbertos++;
       anotar(`Canal ${indice + 1}/${NUM_CANAIS} aberto.`);
-      if (canaisAbertos === NUM_CANAIS) mostrarEstado('Conexão direta estabelecida.', 'ok');
+      if (canaisAbertos === NUM_CANAIS) {
+        if (canais[0] && canais[0].readyState === 'open') {
+          try {
+            canais[0].send(JSON.stringify({
+              tipo: 'capacidades',
+              nomeAparelho: NOME_APARELHO,
+              aceitaOferta: true
+            }));
+          } catch (e) {}
+        }
+        mostrarEstado('Ligado! Já pode enviar e receber ficheiros.', 'ok');
+        atualizarBadgeSala();
+        if (telaAtual !== 'principal') irParaTela('principal');
+      }
     };
     canal.onclose = () => anotar(`Canal ${indice + 1} fechado.`);
     canal.onerror = (e) => anotar('Erro no canal: ' + (e.error ? e.error.message : ''));
@@ -774,6 +1273,27 @@
   function processarMensagem(indice, dado) {
     if (typeof dado === 'string') {
       const aviso = JSON.parse(dado);
+      if (aviso.tipo === 'capacidades') {
+        peerAceitaOferta = !!aviso.aceitaOferta;
+        if (aviso.nomeAparelho) {
+          nomeOutroAparelho = String(aviso.nomeAparelho).slice(0, 48);
+          atualizarBadgeSala();
+        }
+        anotar('Outro aparelho: ' + (nomeOutroAparelho || 'desconhecido') + (peerAceitaOferta ? ' (com confirmação de recebimento)' : ' (versão anterior)'));
+      }
+      if (aviso.tipo === 'oferta') mostrarTelaAceitar(aviso);
+      if (aviso.tipo === 'oferta-cancelada') {
+        if (ofertaPendenteRecebimento && (!aviso.id || ofertaPendenteRecebimento.id === aviso.id)) {
+          anotar('Oferta cancelada pela outra pessoa: ' + ofertaPendenteRecebimento.nome);
+          fecharTelaAceitar();
+        }
+      }
+      if (aviso.tipo === 'aceitar' && resolverOferta && (!aviso.id || aviso.id === ofertaAtualId)) {
+        const r = resolverOferta; resolverOferta = null; ofertaAtualId = null; r.resolve(true);
+      }
+      if (aviso.tipo === 'recusar' && resolverOferta && (!aviso.id || aviso.id === ofertaAtualId)) {
+        const r = resolverOferta; resolverOferta = null; ofertaAtualId = null; r.resolve(false);
+      }
       if (aviso.tipo === 'inicio') iniciarRecebimento(aviso);
       if (aviso.tipo === 'ack' && resolverAck) { resolverAck.resolve(aviso); resolverAck = null; }
       if (aviso.tipo === 'retomar-de' && resolverRetomada) { resolverRetomada.resolve(aviso.posicoes); resolverRetomada = null; }
@@ -783,6 +1303,43 @@
       receberPedacoBinario(indice, dado);
     }
   }
+
+  function mostrarTelaAceitar(aviso) {
+    ofertaPendenteRecebimento = {
+      id: aviso.id || String(Date.now()),
+      nome: aviso.nome || 'arquivo',
+      tamanho: Number(aviso.tamanho) || 0,
+      de: aviso.de || nomeOutroAparelho || 'outro aparelho'
+    };
+    el('aceitarNomeArquivo').textContent = ofertaPendenteRecebimento.nome;
+    el('aceitarMetaArquivo').textContent = `${formatar(ofertaPendenteRecebimento.tamanho)} · de: ${ofertaPendenteRecebimento.de}`;
+    el('statusAceitar').textContent = '● Ligado';
+    const avisoGrande = el('aceitarAvisoGrande');
+    if (avisoGrande) {
+      avisoGrande.style.display = ofertaPendenteRecebimento.tamanho > 200 * 1024 * 1024 ? 'block' : 'none';
+    }
+    el('telaAceitar').classList.add('ativa');
+    notificar('Receber este arquivo?', `${ofertaPendenteRecebimento.nome} (${formatar(ofertaPendenteRecebimento.tamanho)})`);
+  }
+
+  function fecharTelaAceitar() {
+    ofertaPendenteRecebimento = null;
+    const modal = el('telaAceitar');
+    if (modal) modal.classList.remove('ativa');
+  }
+
+  function responderOferta(aceitar) {
+    if (!ofertaPendenteRecebimento) return;
+    const oferta = ofertaPendenteRecebimento;
+    fecharTelaAceitar();
+    if (canais[0] && canais[0].readyState === 'open') {
+      canais[0].send(JSON.stringify({ tipo: aceitar ? 'aceitar' : 'recusar', id: oferta.id }));
+    }
+    anotar((aceitar ? 'Aceitou receber: ' : 'Recusou receber: ') + oferta.nome);
+  }
+
+  el('botaoAceitarArquivo').addEventListener('click', () => responderOferta(true));
+  el('botaoRecusarArquivo').addEventListener('click', () => responderOferta(false));
 
   function cancelarRecebimentoAtual() {
     if (!recebendo) return;
@@ -833,6 +1390,7 @@
       dados: new Uint8Array(aviso.tamanho),
       posicoes: partes.map(p => p.inicio),
       totalRecebido: 0,
+      inicioRecebimento: Date.now(),
       mostrarProgresso: progressoComLimite()
     };
     anotar('Recebendo: ' + aviso.nome);
@@ -890,7 +1448,7 @@
       anotar('ALERTA: ' + alvo.nome + ' não passou na verificação de integridade.');
     } else {
       atualizarCartao(alvo.cartao, integro === true ? 'recebido ✓ íntegro' : 'recebido', 100, 'ok');
-      anotar('Arquivo recebido: ' + alvo.nome + (integro === true ? ' (integridade confirmada)' : ''));
+      anotar(`Arquivo recebido: ${alvo.nome} (${formatarDuracaoEVelocidade(alvo.tamanho, Date.now() - (alvo.inicioRecebimento || Date.now()))})${integro === true ? ' — integridade confirmada' : ''}`);
       notificar('Arquivo recebido', alvo.nome);
     }
 
@@ -1071,6 +1629,16 @@
         botaoCancelar.disabled = true;
         botaoPausar.disabled = true;
         if (pausar.pausado) pausar.retomar();
+        if (resolverOferta) {
+          const r = resolverOferta;
+          const idCancelado = ofertaAtualId;
+          resolverOferta = null;
+          ofertaAtualId = null;
+          if (canais[0] && canais[0].readyState === 'open') {
+            canais[0].send(JSON.stringify({ tipo: 'oferta-cancelada', id: idCancelado }));
+          }
+          r.reject(new Error('cancelado pelo usuário'));
+        }
       }
     });
 
@@ -1153,6 +1721,65 @@
 
     const partes = calcularPartes(arquivo.size, NUM_CANAIS);
 
+    // Se o outro aparelho suporta "Aceitar / Recusar", pede confirmação
+    // antes de ler o arquivo para memória e enviar dados.
+    if (peerAceitaOferta && !retomando) {
+      const idOferta = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      ofertaAtualId = idOferta;
+      atualizarCartao(cartao, 'aguardando aceitação…', 0);
+      if (botaoPausar) botaoPausar.disabled = true;
+      anotar(`A pedir confirmação para enviar ${arquivo.name} (${formatar(arquivo.size)})…`);
+      try {
+        canais[0].send(JSON.stringify({
+          tipo: 'oferta',
+          id: idOferta,
+          nome: arquivo.name,
+          tamanho: arquivo.size,
+          de: NOME_APARELHO
+        }));
+        const aceito = await new Promise((resolve, reject) => {
+          const prazo = setTimeout(() => {
+            if (resolverOferta) { resolverOferta = null; ofertaAtualId = null; }
+            reject(new Error('sem resposta ao pedido de envio'));
+          }, 5 * 60 * 1000);
+          resolverOferta = {
+            resolve: (val) => { clearTimeout(prazo); resolve(val); },
+            reject: (e) => { clearTimeout(prazo); reject(e); }
+          };
+        });
+        if (!aceito) {
+          const c = cartao.elemento.querySelector('.btn-cancelar');
+          if (c) c.remove();
+          const p = cartao.elemento.querySelector('.btn-pausar');
+          if (p) p.remove();
+          atualizarCartao(cartao, 'recusado pelo destinatário', null, 'erro');
+          marcarConcluidoNaLeva();
+          anotar(`Recusado pelo destinatário: ${arquivo.name}`);
+          enviandoAgora = false;
+          processarFila();
+          return;
+        }
+        if (botaoPausar) botaoPausar.disabled = false;
+      } catch (erro) {
+        const c = cartao.elemento.querySelector('.btn-cancelar');
+        if (c) c.remove();
+        const p = cartao.elemento.querySelector('.btn-pausar');
+        if (p) p.remove();
+        if (erro.message === 'cancelado pelo usuário') {
+          atualizarCartao(cartao, 'cancelado', null, 'erro');
+          marcarConcluidoNaLeva();
+          anotar('Envio de ' + arquivo.name + ' cancelado.');
+        } else {
+          atualizarCartao(cartao, 'falhou: ' + erro.message, null, 'erro');
+          anotar('Erro no pedido de envio de ' + arquivo.name + ': ' + erro.message);
+          adicionarBotaoTentarNovamente(cartao, arquivo, false, proximo.hashCalculado);
+        }
+        enviandoAgora = false;
+        processarFila();
+        return;
+      }
+    }
+
     // Calcula a impressão digital do arquivo antes de mandar. Diferente do
     // app do Windows (que lê do disco em fluxo), aqui é lido o arquivo
     // inteiro para a memória por um instante — tudo bem para fotos, vídeos
@@ -1198,6 +1825,7 @@
     atualizarCartao(cartao, 'enviando…', 0);
 
     const mostrarProgresso = progressoComLimite();
+    const inicioEnvio = Date.now();
     let totalEnviado = posicoesRetomada
       ? posicoesRetomada.reduce((soma, pos, i) => soma + Math.max(0, pos - partes[i].inicio), 0)
       : 0;
@@ -1210,7 +1838,9 @@
       const naFila = canais.reduce((soma, c) => soma + (c ? c.bufferedAmount : 0), 0);
       const saiu = Math.max(jaConfirmados, totalEnviado - naFila);
       const pct = Math.min(99, Math.floor((saiu / arquivo.size) * 100));
-      mostrarProgresso(cartao, 'enviando', pct);
+      const segundos = (Date.now() - inicioEnvio) / 1000;
+      const velocidade = segundos > 0.5 ? formatarVelocidade(Math.max(0, saiu - jaConfirmados) / segundos) : '';
+      mostrarProgresso(cartao, 'enviando', pct, velocidade);
     };
     const registrarProgresso = (bytes) => { totalEnviado += bytes; atualizarProgresso(); };
     const relogioProgresso = setInterval(atualizarProgresso, 500);
@@ -1235,7 +1865,7 @@
       atualizarCartao(cartao, 'enviado', 100, 'ok');
       removerControlesDeEnvio();
       marcarConcluidoNaLeva();
-      anotar('Enviado: ' + arquivo.name);
+      anotar(`Enviado: ${arquivo.name} (${formatarDuracaoEVelocidade(arquivo.size, Date.now() - inicioEnvio)}, ${NUM_CANAIS} canais)`);
       notificar('Arquivo enviado', arquivo.name + ' chegou ao destino.');
     } catch (erro) {
       clearInterval(relogioProgresso);
@@ -1259,20 +1889,105 @@
   }
 
   // --- Ações da tela ---------------------------------------------------------
-  el('botaoConectar').addEventListener('click', () => {
-    const codigo = el('campoSala').value.trim();
-    if (!codigo) { mostrarEstado('Digite um código de sala primeiro.', 'erro'); return; }
-    roomId = codigo;
-    salvarSalaRecente(codigo);
+  function atualizarCodigoNaTela(codigo) {
+    el('campoSala').value = codigo;
+    const d = el('codigoDestaque');
+    if (d) d.textContent = codigo || '---';
+    atualizarImagemQrCode();
+  }
+
+  function entrarNaSala(codigo) {
+    const limpo = (codigo || '').trim();
+    if (!limpo) { mostrarEstado('Digite um código de sala primeiro.', 'erro'); return; }
+    roomId = limpo;
+    salvarSalaRecente(limpo);
+    atualizarBadgeSala();
     el('botaoConectar').disabled = true;
     el('campoSala').disabled = true;
-    el('botaoNovoCodigo').disabled = true;
     socket.emit('join-room', roomId);
+  }
+
+  function sairDaSala() {
+    const emAndamento = enviandoAgora || !!recebendo || !!ofertaPendenteRecebimento;
+    if (emAndamento && !confirm('Há uma transferência ou pedido em andamento. Quer mesmo sair desta sala?')) {
+      return;
+    }
+    if (ofertaPendenteRecebimento) responderOferta(false);
+    abortarTransferenciasEmAndamento('saiu da sala', false);
+    jaEntrou = false;
+    roomId = '';
+    fecharConexao();
+    tipoConexao.textContent = '';
+    el('botaoConectar').disabled = false;
+    el('campoSala').disabled = false;
+    el('botaoNovoCodigo').disabled = false;
+    atualizarBadgeSala();
+    try { socket.disconnect(); setTimeout(() => socket.connect(), 150); } catch (e) {}
+    mostrarEstado('Pronto. Escolha Enviar ou Receber.', '');
+    irParaTela('inicio');
+  }
+
+  function abrirModoEnviar() {
+    modoLigar = 'enviar';
+    el('tituloLigar').textContent = 'Ligue o outro aparelho';
+    el('subLigar').textContent = 'Aponte a câmera para o QR code ou partilhe o código abaixo.';
+    el('blocoEnviarSala').style.display = 'flex';
+    el('blocoReceberSala').style.display = 'none';
+    qrCodeVisivel = true;
+    el('areaQrCode').style.display = 'block';
+    const codigo = gerarCodigoAleatorio();
+    atualizarCodigoNaTela(codigo);
+    irParaTela('ligar');
+    entrarNaSala(codigo);
+  }
+
+  function abrirModoReceber(codigoPreenchido) {
+    modoLigar = 'receber';
+    el('tituloLigar').textContent = 'Digite o código da sala';
+    el('subLigar').textContent = 'Escreva o código que aparece no outro aparelho e carregue em Entrar.';
+    el('blocoEnviarSala').style.display = 'none';
+    el('blocoReceberSala').style.display = 'flex';
+    el('campoSala').disabled = false;
+    el('campoSala').value = codigoPreenchido || '';
+    el('botaoConectar').disabled = false;
+    irParaTela('ligar');
+    mostrarEstado('Digite o código e carregue em Entrar na sala.', '');
+  }
+
+  el('botaoInicioEnviar').addEventListener('click', abrirModoEnviar);
+  el('botaoInicioReceber').addEventListener('click', () => abrirModoReceber(''));
+  el('botaoVoltarLigar').addEventListener('click', sairDaSala);
+  el('botaoVoltarPrincipal').addEventListener('click', sairDaSala);
+  el('botaoAlternarParaReceber').addEventListener('click', () => {
+    jaEntrou = false;
+    roomId = '';
+    fecharConexao();
+    try { socket.disconnect(); setTimeout(() => socket.connect(), 150); } catch (e) {}
+    abrirModoReceber('');
+  });
+
+  el('botaoConectar').addEventListener('click', () => entrarNaSala(el('campoSala').value));
+  el('campoSala').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); entrarNaSala(el('campoSala').value); }
   });
   el('botaoNovoCodigo').addEventListener('click', () => {
-    el('campoSala').value = gerarCodigoAleatorio();
-    atualizarQrCodeSeVisivel();
+    const novo = gerarCodigoAleatorio();
+    atualizarCodigoNaTela(novo);
+    if (modoLigar === 'enviar') {
+      fecharConexao();
+      roomId = novo;
+      jaEntrou = true;
+      salvarSalaRecente(novo);
+      atualizarBadgeSala();
+      mostrarEstado('A criar nova sala…', 'espera');
+      try { socket.disconnect(); setTimeout(() => socket.connect(), 150); } catch (e) {}
+    }
   });
+
+  // Se abriu através do QR code (?sala=...), vai direto para o ecrã de entrar
+  if (codigoDaUrl) {
+    abrirModoReceber(codigoDaUrl);
+  }
   el('botaoCopiarCodigo').addEventListener('click', () => {
     const codigo = el('campoSala').value.trim();
     if (navigator.clipboard) navigator.clipboard.writeText(codigo).catch(() => {});
