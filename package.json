@@ -1,13 +1,42 @@
 {
-  "name": "p2p-servidor",
-  "version": "1.0.0",
-  "description": "Servidor de sinalização do Sinapse (socket.io) e página web para celular",
-  "main": "server.js",
+  "name": "sinapse",
+  "version": "1.17.0",
+  "description": "Transferencia de arquivos P2P direta, com WebRTC e Electron",
+  "main": "main.js",
   "scripts": {
-    "start": "node server.js"
+    "server": "node server.js",
+    "start": "electron main.js",
+    "build": "electron-builder --win portable"
   },
+  "author": "",
+  "license": "MIT",
   "dependencies": {
-    "express": "^4.19.2",
-    "socket.io": "^4.7.5"
+    "socket.io": "^4.7.5",
+    "socket.io-client": "^4.7.5"
+  },
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.jorge.sinapse",
+    "productName": "Sinapse",
+    "win": {
+      "target": [
+        "portable"
+      ]
+    },
+    "files": [
+      "index.html",
+      "main.js",
+      "preload.js",
+      "server.js",
+      "package.json",
+      "build/**/*",
+      "qrcode.min.js"
+    ]
+  },
+  "engines": {
+    "node": ">=18"
   }
 }
