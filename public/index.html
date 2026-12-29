@@ -2,9 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>Sinapse — versão web</title>
-<link rel="icon" href="icon.png">
+<title>Sinapse</title>
 <style>
   :root {
     --fundo: #0b0f19;
@@ -19,25 +17,50 @@
     --erro: #f87171;
   }
 
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  /* Tema claro — ativado com <body class="tema-claro"> */
+  body.tema-claro {
+    --fundo: #f4f6fb;
+    --painel: #ffffff;
+    --painel-alto: #eef1f8;
+    --linha: #d8deeb;
+    --tinta: #1a2233;
+    --tinta-fraca: #5b6579;
+    --ciano: #0891b2;
+    --violeta: #7c3aed;
+    --ok: #059669;
+    --erro: #dc2626;
+  }
+
+  * { box-sizing: border-box; }
 
   body {
     margin: 0;
-    padding: 20px 16px 40px;
-    max-width: 560px;
-    margin-left: auto;
-    margin-right: auto;
+    padding: 28px 26px 34px;
     background:
       radial-gradient(circle at 15% -10%, rgba(34,211,238,0.10), transparent 45%),
       radial-gradient(circle at 100% 0%, rgba(167,139,250,0.10), transparent 40%),
       var(--fundo);
     color: var(--tinta);
     font-family: "Segoe UI", system-ui, sans-serif;
-    font-size: 16px;
+    font-size: 15px;
     line-height: 1.5;
+    transition: background-color .2s, color .2s;
   }
 
   .cabecalho { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+  .cabecalho .logo { margin-right: auto; }
+  button.icone-tema {
+    margin-left: auto;
+    background: var(--painel-alto);
+    border: 1px solid var(--linha);
+    color: var(--tinta);
+    width: 34px; height: 34px;
+    border-radius: 9px;
+    font-size: 16px;
+    padding: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  button.icone-tema:hover { filter: none; border-color: var(--ciano); }
   .logo {
     width: 34px; height: 34px; flex: none;
     border-radius: 9px;
@@ -52,40 +75,36 @@
     background: linear-gradient(90deg, #f2f6fb, #c6d3ea);
     -webkit-background-clip: text; background-clip: text; color: transparent;
   }
-  .subtitulo { color: var(--tinta-fraca); margin: 6px 0 18px; font-size: 13.5px; }
-
-  .aviso {
-    background: var(--painel-alto);
-    border: 1px solid var(--linha);
-    border-left: 3px solid var(--violeta);
-    border-radius: 8px;
-    padding: 10px 13px;
-    font-size: 12.5px;
-    color: var(--tinta-fraca);
-    margin-bottom: 18px;
-  }
+  .subtitulo { color: var(--tinta-fraca); margin: 6px 0 22px; font-size: 14px; }
 
   #estado {
-    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    display: flex;
+    align-items: center;
+    gap: 10px;
     background: var(--painel);
     border: 1px solid var(--linha);
     border-left: 3px solid var(--tinta-fraca);
     border-radius: 8px;
     padding: 13px 16px;
     font-weight: 600;
-    margin-bottom: 18px;
+    margin-bottom: 20px;
   }
   #estado.ok    { border-left-color: var(--ok);   color: var(--ok); }
   #estado.erro  { border-left-color: var(--erro); color: var(--erro); }
   #estado.espera{ border-left-color: var(--ciano); color: var(--ciano); }
 
-  .ponto { width: 9px; height: 9px; border-radius: 50%; background: currentColor; flex: none; box-shadow: 0 0 8px currentColor; }
+  .ponto { width: 9px; height: 9px; border-radius: 50%; background: currentColor; flex: none; box-shadow: 0 0 8px currentColor; margin-right: 2px; }
 
   #tipoConexao {
     margin-left: auto;
-    font-size: 11px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase;
-    padding: 3px 9px; border-radius: 20px;
-    background: var(--painel-alto); color: var(--tinta-fraca);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: .03em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 20px;
+    background: var(--painel-alto);
+    color: var(--tinta-fraca);
   }
   #tipoConexao.direta { color: var(--ok); }
   #tipoConexao.retransmitida { color: var(--violeta); }
@@ -95,106 +114,117 @@
     background: var(--painel);
     border: 1px solid var(--linha);
     border-radius: 10px;
-    padding: 16px;
-    margin-bottom: 14px;
+    padding: 18px;
+    margin-bottom: 16px;
   }
+
   .painel h2 { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--tinta-fraca); margin: 0 0 12px; }
 
-  .linha { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .linha { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 
   input[type="text"] {
-    flex: 1 1 140px; min-width: 120px;
-    padding: 11px 12px;
+    flex: 1 1 200px;
+    min-width: 160px;
+    padding: 9px 11px;
     background: var(--fundo);
     border: 1px solid var(--linha);
     border-radius: 6px;
-    font-size: 16px;
+    font-size: 15px;
+    font-family: inherit;
     color: var(--tinta);
   }
   input[type="text"]::placeholder { color: var(--tinta-fraca); }
+  input[type="text"]:focus, button:focus-visible {
+    outline: 2px solid var(--ciano);
+    outline-offset: 1px;
+  }
 
   button {
     background: linear-gradient(135deg, var(--ciano), var(--violeta));
     color: #0b0f19;
     border: 0;
-    padding: 11px 16px;
+    padding: 9px 18px;
     border-radius: 6px;
     font-size: 15px;
     font-weight: 600;
+    font-family: inherit;
     cursor: pointer;
   }
-  button:disabled { background: var(--linha); color: var(--tinta-fraca); }
+  button:hover:not(:disabled) { filter: brightness(1.08); }
+  button:disabled { background: var(--linha); color: var(--tinta-fraca); cursor: not-allowed; }
 
-  button.secundario {
-    background: transparent;
-    border: 1px solid var(--linha);
-    color: var(--tinta-fraca);
-    padding: 9px 12px;
-    font-size: 13.5px;
-    font-weight: 600;
-  }
-
-  /* --- Salas recentes ---------------------------------------------------- */
-  .salas-recentes { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
-  .salas-recentes-titulo { color: var(--tinta-fraca); font-size: 12px; margin-right: 2px; }
-  .chip-sala {
-    background: var(--painel-alto);
-    border: 1px solid var(--linha);
-    color: var(--tinta-fraca);
-    padding: 5px 11px;
-    border-radius: 20px;
-    font-size: 13px;
-    font-weight: 600;
-    font-family: Consolas, monospace;
-  }
-
-  /* --- Reordenar a fila (botões, não arrastar — toque em celular não lida
-     bem com a API de arrastar do navegador) ------------------------------ */
-  .botoes-mover { display: flex; flex-direction: column; gap: 3px; flex: none; margin-right: 8px; }
-  .botao-mover {
-    background: var(--painel-alto);
-    border: 1px solid var(--linha);
-    color: var(--tinta-fraca);
-    width: 26px; height: 22px;
-    padding: 0;
-    font-size: 11px;
-    border-radius: 5px;
-    line-height: 1;
-  }
-  .botao-mover:disabled { opacity: .3; }
-
+  /* Área de arrastar-e-soltar */
   #dropzone {
     border: 2px dashed var(--linha);
     border-radius: 10px;
-    padding: 24px 14px;
+    padding: 28px 16px;
     text-align: center;
     color: var(--tinta-fraca);
     cursor: pointer;
-    font-size: 14.5px;
+    transition: border-color .12s, background .12s;
   }
-  #dropzone.sobre {
-    border-color: var(--ciano);
-    background: rgba(34,211,238,0.06);
-  }
+  #dropzone:hover { border-color: var(--ciano); }
+  #dropzone.sobre { border-color: var(--ciano); background: rgba(34,211,238,0.06); color: var(--ciano); }
   #dropzone strong { color: var(--tinta); }
+  #dropzone.sobre strong { color: var(--ciano); }
 
-  .lista-arquivos { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
-  .item-arquivo { background: var(--painel-alto); border: 1px solid var(--linha); border-radius: 8px; padding: 9px 11px; }
-  .item-cabecalho { display: flex; justify-content: space-between; gap: 8px; font-size: 13.5px; margin-bottom: 6px; }
+  /* Lista de arquivos (envio e recebimento) */
+  .lista-arquivos { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .item-arquivo {
+    background: var(--painel-alto);
+    border: 1px solid var(--linha);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .item-cabecalho {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
   .item-nome { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .item-status { color: var(--tinta-fraca); font-size: 12.5px; flex: none; }
+  .item-status { color: var(--tinta-fraca); font-size: 13px; flex: none; }
   .item-status.ok { color: var(--ok); }
   .item-status.erro { color: var(--erro); }
   .item-status.pausado { color: #f5b942; }
-  button.secundario.btn-pausar:hover:not(:disabled) { filter: none; border-color: #f5b942; color: #f5b942; }
-  #resumoFila { font-size: 12.5px; color: var(--tinta-fraca); margin: -2px 0 8px; }
+  button.mini.btn-pausar:hover:not(:disabled) { filter: none; border-color: #f5b942; color: #f5b942; }
+
+  #resumoFila {
+    font-size: 12.5px;
+    color: var(--tinta-fraca);
+    margin: -2px 0 8px;
+  }
   #resumoFila:empty { display: none; }
 
-  .linha-texto-rapido { display: flex; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--linha); }
-  .linha-texto-rapido input { flex: 1; background: var(--painel-alto); border: 1px solid var(--linha); color: var(--tinta); padding: 8px 11px; border-radius: 8px; font-size: 13.5px; }
+  .linha-texto-rapido {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--linha);
+  }
+  .linha-texto-rapido input {
+    flex: 1;
+    background: var(--painel-alto);
+    border: 1px solid var(--linha);
+    color: var(--tinta);
+    padding: 8px 11px;
+    border-radius: 8px;
+    font-size: 13.5px;
+  }
   .linha-texto-rapido input:focus { outline: none; border-color: var(--ciano); }
 
-  .item-texto { background: var(--painel-alto); border: 1px solid var(--linha); border-left: 3px solid var(--ciano); border-radius: 8px; padding: 10px 12px; display: flex; align-items: flex-start; gap: 10px; }
+  .item-texto {
+    background: var(--painel-alto);
+    border: 1px solid var(--linha);
+    border-left: 3px solid var(--ciano);
+    border-radius: 8px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
   .item-texto .conteudo { flex: 1; min-width: 0; word-break: break-word; font-size: 13.5px; }
   .item-texto .conteudo a { color: var(--ciano); }
   .item-texto .quando { color: var(--tinta-fraca); font-size: 11px; margin-top: 3px; }
@@ -207,19 +237,114 @@
 
   #registro {
     font-family: Consolas, monospace;
-    font-size: 11.5px;
+    font-size: 12.5px;
     color: var(--tinta-fraca);
     background: var(--painel);
     border: 1px solid var(--linha);
     border-radius: 8px;
-    padding: 10px 12px;
-    height: 100px;
+    padding: 12px 14px;
+    height: 110px;
     overflow-y: auto;
     white-space: pre-wrap;
   }
 
   .vazio { color: var(--tinta-fraca); font-size: 13px; font-style: italic; }
-  #rodape { text-align: center; color: var(--tinta-fraca); font-size: 11px; margin-top: 12px; opacity: .65; }
+
+  #rodapeVersao {
+    text-align: center;
+    color: var(--tinta-fraca);
+    font-size: 11.5px;
+    margin-top: 14px;
+    opacity: .65;
+  }
+
+  /* --- Histórico de transferências ------------------------------------- */
+  .painel h2.com-botao { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+  button.secundario {
+    background: transparent;
+    border: 1px solid var(--linha);
+    color: var(--tinta-fraca);
+    padding: 4px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 5px;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  button.secundario:hover:not(:disabled) { filter: none; border-color: var(--erro); color: var(--erro); }
+  button.secundario:disabled { background: transparent; border-color: var(--linha); }
+
+  #listaHistorico { max-height: 270px; overflow-y: auto; padding-right: 4px; }
+
+  .item-historico {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    background: var(--painel-alto);
+    border: 1px solid var(--linha);
+    border-radius: 8px;
+    padding: 9px 12px;
+  }
+  .seta {
+    width: 27px; height: 27px; flex: none;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700;
+  }
+  .seta.enviado  { background: rgba(167,139,250,0.16); color: var(--violeta); }
+  .seta.recebido { background: rgba(52,211,153,0.16);  color: var(--ok); }
+
+  .hist-info { flex: 1 1 auto; min-width: 0; }
+  .hist-nome { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hist-detalhe { color: var(--tinta-fraca); font-size: 12.5px; }
+
+  button.mini {
+    flex: none;
+    background: transparent;
+    border: 1px solid var(--linha);
+    color: var(--tinta-fraca);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 5px;
+  }
+  button.mini:hover:not(:disabled) { filter: none; border-color: var(--ciano); color: var(--ciano); }
+  button.mini.btn-cancelar:hover:not(:disabled) { border-color: var(--erro); color: var(--erro); }
+
+  /* --- Fila de envio reordenável por arraste ---------------------------- */
+  .alca-arraste {
+    cursor: grab;
+    color: var(--tinta-fraca);
+    font-size: 14px;
+    margin-right: 8px;
+    user-select: none;
+    flex: none;
+  }
+  .item-arquivo.arrastavel { cursor: default; }
+  .item-arquivo.arrastando { opacity: .4; }
+  .item-arquivo.arraste-sobre { border-color: var(--ciano); }
+
+  /* --- Salas recentes ---------------------------------------------------- */
+  .salas-recentes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .salas-recentes-titulo { color: var(--tinta-fraca); font-size: 12px; margin-right: 2px; }
+  .chip-sala {
+    background: var(--painel-alto);
+    border: 1px solid var(--linha);
+    color: var(--tinta-fraca);
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12.5px;
+    font-weight: 600;
+    font-family: Consolas, monospace;
+  }
+  .chip-sala:hover { filter: none; border-color: var(--ciano); color: var(--ciano); }
 
   /* --- Novo desenho de ecrãs (alinhado ao mockup Sinapse) ---------------- */
   :root {
@@ -233,13 +358,24 @@
     --ciano: #22d3ee;
     --ciano-tinta: #06121a;
   }
+  body.tema-claro {
+    --fundo: #f4f6fb;
+    --painel: #ffffff;
+    --painel-alto: #eef1f8;
+    --linha: #d8deeb;
+    --linha-botao: #94a3b8;
+    --tinta: #0f172a;
+    --tinta-fraca: #475569;
+    --ciano: #0891b2;
+    --ciano-tinta: #ffffff;
+  }
   body {
-    max-width: 480px;
-    min-height: 100vh;
-    min-height: 100dvh;
-    padding: 20px 20px 32px;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 20px 24px 36px;
     font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
     background: var(--fundo);
+    min-height: 100vh;
     display: flex;
     flex-direction: column;
   }
@@ -248,11 +384,12 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    margin-bottom: 16px;
+    margin-bottom: 18px;
   }
   .marca-topo { display: flex; align-items: center; gap: 10px; }
-  .marca-topo .logo { width: 30px; height: 30px; border-radius: 9px; }
+  .marca-topo .logo { width: 32px; height: 32px; border-radius: 9px; }
   .marca-topo strong { font-size: 20px; font-weight: 700; color: var(--tinta); letter-spacing: -0.02em; }
+  .topo-acoes { display: flex; align-items: center; gap: 8px; }
   .status-pill {
     display: inline-flex;
     align-items: center;
@@ -260,32 +397,40 @@
     font-size: 13.5px;
     font-weight: 500;
     color: var(--tinta-fraca);
+    background: var(--painel);
+    border: 1px solid var(--linha);
+    border-radius: 999px;
+    padding: 6px 12px;
     white-space: nowrap;
   }
   .status-pill .ponto-topo {
     width: 8px; height: 8px; border-radius: 50%;
     background: var(--tinta-fraca); flex: none;
   }
-  .status-pill.ok { color: var(--ok); }
+  .status-pill.ok { color: var(--ok); border-color: rgba(52,211,153,0.35); }
   .status-pill.ok .ponto-topo { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
-  .status-pill.espera { color: var(--ciano); }
+  .status-pill.espera { color: var(--ciano); border-color: rgba(34,211,238,0.35); }
   .status-pill.espera .ponto-topo { background: var(--ciano); }
-  .status-pill.erro { color: var(--erro); }
+  .status-pill.erro { color: var(--erro); border-color: rgba(248,113,113,0.35); }
   .status-pill.erro .ponto-topo { background: var(--erro); }
 
   .tela { display: none; flex: 1; flex-direction: column; }
   .tela.ativa { display: flex; }
+
   .tela-central {
     flex: 1;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 18px;
-    padding: 8px 0 20px;
+    max-width: 480px;
+    width: 100%;
+    margin: 0 auto;
+    gap: 20px;
+    padding: 12px 0 28px;
   }
   .titulo-tela {
     font-size: 30px;
-    line-height: 1.18;
+    line-height: 1.2;
     font-weight: 700;
     letter-spacing: -0.025em;
     color: var(--tinta);
@@ -294,16 +439,21 @@
   .sub-tela {
     color: var(--tinta-fraca);
     font-size: 15px;
-    margin: -6px 0 0;
-    line-height: 1.48;
+    margin: -8px 0 0;
+    line-height: 1.5;
   }
   .cartao-ui {
     background: var(--painel);
     border: 1px solid var(--linha);
     border-radius: 16px;
-    padding: 20px;
+    padding: 22px;
     display: flex;
     flex-direction: column;
+    gap: 14px;
+  }
+  .grade-inicio {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 14px;
   }
   button.btn-primario,
@@ -313,37 +463,50 @@
     padding: 0 22px;
     border-radius: 12px;
     font-weight: 600;
-    font-size: 15.5px;
+    font-size: 15px;
     font-family: inherit;
     cursor: pointer;
-    width: 100%;
+    transition: transform .08s, filter .12s, border-color .12s;
   }
   button.btn-primario {
     background: var(--ciano);
     color: var(--ciano-tinta);
     border: 0;
   }
+  button.btn-primario:hover:not(:disabled) { filter: brightness(1.06); }
   button.btn-secundario-ui {
     background: transparent;
     color: var(--tinta);
     border: 1px solid var(--linha-botao);
   }
+  button.btn-secundario-ui:hover:not(:disabled) { filter: none; border-color: var(--ciano); color: var(--ciano); }
   button.btn-primario:disabled, button.btn-secundario-ui:disabled {
-    background: var(--linha); color: var(--tinta-fraca); border-color: transparent;
+    background: var(--linha); color: var(--tinta-fraca); border-color: transparent; cursor: not-allowed;
   }
   button.cartao-acao {
-    min-height: 84px;
-    padding: 18px 20px;
+    min-height: 136px;
+    padding: 22px 20px;
     border-radius: 16px;
-    display: flex;
-    align-items: center;
-    gap: 16px;
     text-align: left;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
   }
-  button.cartao-acao.primario { background: var(--ciano); color: var(--ciano-tinta); border: 0; }
-  button.cartao-acao.secundario-card { background: var(--painel); color: var(--tinta); border: 1px solid var(--linha-botao); }
-  button.cartao-acao .acao-icone { font-size: 24px; width: 32px; text-align: center; flex: none; }
-  button.cartao-acao .acao-titulo { font-size: 18px; font-weight: 700; display: block; }
+  button.cartao-acao.primario {
+    background: var(--ciano);
+    color: var(--ciano-tinta);
+    border: 0;
+  }
+  button.cartao-acao.secundario-card {
+    background: var(--painel);
+    color: var(--tinta);
+    border: 1px solid var(--linha-botao);
+  }
+  button.cartao-acao.secundario-card:hover { filter: none; border-color: var(--ciano); }
+  button.cartao-acao .acao-icone { font-size: 24px; line-height: 1; }
+  button.cartao-acao .acao-titulo { font-size: 20px; font-weight: 700; display: block; }
   button.cartao-acao .acao-desc { font-size: 13px; font-weight: 500; opacity: .82; display: block; margin-top: 2px; }
 
   button.btn-voltar {
@@ -355,12 +518,14 @@
     padding: 7px 14px;
     font-size: 13.5px;
     font-weight: 600;
+    cursor: pointer;
     min-height: 36px;
-    width: auto;
   }
+  button.btn-voltar:hover { filter: none; border-color: var(--ciano); color: var(--tinta); }
+
   .codigo-destaque {
     font-family: Consolas, "SF Mono", ui-monospace, monospace;
-    font-size: 24px;
+    font-size: 26px;
     font-weight: 700;
     letter-spacing: .06em;
     color: var(--tinta);
@@ -368,11 +533,11 @@
     background: var(--fundo);
     border: 1px solid var(--linha);
     border-radius: 12px;
-    padding: 14px 12px;
+    padding: 14px 16px;
     user-select: all;
   }
-  .linha-acoes-codigo { display: flex; gap: 10px; }
-  .linha-acoes-codigo > button { flex: 1; padding: 0 12px; }
+  .linha-acoes-codigo { display: flex; gap: 10px; flex-wrap: wrap; }
+  .linha-acoes-codigo > button { flex: 1; min-width: 120px; }
   #campoSala {
     min-height: 50px;
     font-size: 18px;
@@ -390,20 +555,29 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .barra-sala-info {
+    display: flex;
+    align-items: center;
     gap: 8px;
     flex-wrap: wrap;
-    margin-bottom: 12px;
+    font-size: 13.5px;
+    color: var(--tinta-fraca);
   }
   .pill-aparelho {
     background: var(--painel);
     border: 1px solid var(--linha);
     border-radius: 999px;
-    padding: 4px 10px;
-    font-size: 12px;
+    padding: 4px 11px;
+    font-size: 12.5px;
     font-weight: 600;
     color: var(--tinta);
   }
   .pill-aparelho:empty { display: none; }
+
   #estado {
     border-radius: 12px;
     background: var(--painel);
@@ -416,10 +590,10 @@
     background: var(--painel);
     border: 1px solid var(--linha);
     border-radius: 16px;
-    padding: 16px;
+    padding: 18px 20px;
     margin-bottom: 14px;
   }
-  button#botaoConectar {
+  button#botaoConectar, button#botaoEnviarTexto {
     background: var(--ciano);
     color: var(--ciano-tinta);
     border: 0;
@@ -432,20 +606,11 @@
     color: var(--tinta);
     border: 1px solid var(--linha-botao);
     min-height: 40px;
-    border-radius: 10px;
   }
+  button#botaoEnviarTexto:hover { border-color: var(--ciano); color: var(--ciano); }
   #dropzone {
     border-radius: 14px;
-    padding: 26px 16px;
-  }
-  .aviso-memoria {
-    background: rgba(167,139,250,0.08);
-    border: 1px solid rgba(167,139,250,0.22);
-    border-radius: 10px;
-    padding: 9px 12px;
-    font-size: 12.5px;
-    color: var(--tinta-fraca);
-    margin-top: 10px;
+    padding: 28px 18px;
   }
   details.painel-detalhe {
     background: var(--painel);
@@ -455,13 +620,14 @@
     overflow: hidden;
   }
   details.painel-detalhe > summary {
-    padding: 14px 16px;
+    padding: 14px 18px;
     cursor: pointer;
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 700;
     letter-spacing: .04em;
     text-transform: uppercase;
     color: var(--tinta-fraca);
+    user-select: none;
     list-style: none;
     display: flex;
     align-items: center;
@@ -470,19 +636,23 @@
   details.painel-detalhe > summary::-webkit-details-marker { display: none; }
   details.painel-detalhe > summary::after { content: '▾'; font-size: 14px; opacity: .7; }
   details.painel-detalhe[open] > summary::after { content: '▴'; }
-  details.painel-detalhe > .detalhe-corpo { padding: 0 16px 16px; }
+  details.painel-detalhe > .detalhe-corpo { padding: 0 18px 18px; }
   details.painel-detalhe #registro { margin-top: 0; border-radius: 10px; }
+
   .link-discreto {
     background: transparent;
     border: 0;
     color: var(--tinta-fraca);
     font-size: 13.5px;
+    font-weight: 500;
     text-decoration: underline;
     padding: 6px;
     align-self: center;
+    cursor: pointer;
   }
+  .link-discreto:hover { filter: none; color: var(--ciano); }
 
-  /* --- Ecrã 4: Celular aceitar (fiel ao mockup 390x844) ----------------- */
+  /* --- Ecrã 4: Aceitar / Recusar (fiel ao mockup) ------------------------ */
   #telaAceitar {
     display: none;
     position: fixed;
@@ -532,7 +702,7 @@
     padding: 24px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
   }
   .aceitar-cartao strong {
     font-size: 18px;
@@ -540,17 +710,23 @@
     overflow-wrap: anywhere;
     word-break: break-word;
   }
-  .aceitar-cartao span { color: var(--tinta-fraca); font-size: 14.5px; }
-  .aceitar-aviso { color: var(--tinta-fraca); font-size: 14.5px; margin: 0; line-height: 1.45; }
-  .aceitar-aviso-grande {
-    color: #f5b942;
-    font-size: 13.5px;
-    margin: -8px 0 0;
-    line-height: 1.4;
-    display: none;
+  .aceitar-cartao span {
+    color: var(--tinta-fraca);
+    font-size: 14.5px;
+  }
+  .aceitar-aviso {
+    color: var(--tinta-fraca);
+    font-size: 14.5px;
+    margin: 0;
+    line-height: 1.45;
   }
   .aceitar-botoes { display: flex; flex-direction: column; gap: 12px; }
-  #rodape { margin-top: auto; padding-top: 10px; }
+  #rodapeVersao { margin-top: auto; padding-top: 12px; }
+
+  @media (max-width: 520px) {
+    .grade-inicio { grid-template-columns: 1fr; }
+    button.cartao-acao { min-height: 104px; }
+  }
 
   /* --- Seletor de idioma + suporte RTL ----------------------------------- */
   .seletor-idioma {
@@ -646,8 +822,8 @@
   button.cartao-acao:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(0,0,0,0.22); }
   button.cartao-acao:active { transform: translateY(0); }
   button.cartao-acao .acao-icone {
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
     border-radius: 12px;
     display: inline-flex;
     align-items: center;
@@ -658,12 +834,16 @@
     background: rgba(6,18,26,0.12);
     color: var(--ciano-tinta);
   }
+  body.tema-claro button.cartao-acao.primario .acao-icone {
+    background: rgba(255,255,255,0.22);
+    color: #fff;
+  }
   button.cartao-acao.secundario-card .acao-icone {
     background: var(--painel-alto);
     border: 1px solid var(--linha);
     color: var(--ciano);
   }
-  button.cartao-acao .acao-icone svg { width: 20px; height: 20px; stroke-width: 2.1; }
+  button.cartao-acao .acao-icone svg { width: 22px; height: 22px; stroke-width: 2.1; }
 
   /* Botão compacto 🌐 PT + modal de idiomas com pesquisa */
   button.btn-idioma {
@@ -697,6 +877,9 @@
     align-items: center;
     justify-content: center;
     padding: 18px;
+  }
+  body.tema-claro #modalIdioma {
+    background: rgba(15, 23, 42, 0.36);
   }
   #modalIdioma.aberto { display: flex; }
   .modal-idioma-caixa {
@@ -816,7 +999,7 @@
     padding: 20px 8px;
   }
 
-  /* Badges de categoria de ficheiro (cartões + ecrã Aceitar) */
+  /* Badges de categoria de ficheiro (cartões + histórico + ecrã Aceitar) */
   .cat-badge {
     width: 28px;
     height: 28px;
@@ -838,6 +1021,15 @@
   .cat-archive { background: rgba(251,191,36,0.15);  color: #fbbf24; }
   .cat-app     { background: rgba(148,163,184,0.16); color: #94a3b8; }
   .cat-file    { background: rgba(167,176,196,0.14); color: var(--tinta-fraca); }
+
+  body.tema-claro .cat-video   { background: rgba(124,58,237,0.12); color: #6d28d9; }
+  body.tema-claro .cat-image   { background: rgba(8,145,178,0.12);  color: #0e7490; }
+  body.tema-claro .cat-audio   { background: rgba(219,39,119,0.12); color: #be185d; }
+  body.tema-claro .cat-pdf     { background: rgba(220,38,38,0.12);  color: #b91c1c; }
+  body.tema-claro .cat-doc     { background: rgba(37,99,235,0.12);  color: #1d4ed8; }
+  body.tema-claro .cat-sheet   { background: rgba(5,150,105,0.12);  color: #047857; }
+  body.tema-claro .cat-archive { background: rgba(217,119,6,0.12);  color: #b45309; }
+  body.tema-claro .cat-app     { background: rgba(71,85,105,0.12);  color: #334155; }
 
   .item-nome { display: flex; align-items: center; min-width: 0; }
   .item-nome-texto { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1066,9 +1258,11 @@
       <div class="logo"><span></span></div>
       <strong>Sinapse</strong>
     </div>
-    <div style="display:flex; align-items:center; gap:8px;">
+    <div class="topo-acoes">
       <button type="button" id="botaoIdioma" class="btn-idioma" data-i18n-title="title_lang" data-i18n-aria="title_lang" title="Idioma"><span class="svg-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span><span id="idiomaAtualCodigo">PT</span></button>
       <span class="status-pill" id="pillTopo"><span class="ponto-topo"></span><span id="pillTopoTexto" data-i18n="status_connecting">A iniciar…</span></span>
+      <button class="icone-tema" id="botaoSom" data-i18n-title="title_sound" title="Ligar/desligar som ao concluir"><span class="svg-ico"><svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></span></button>
+      <button class="icone-tema" id="botaoTema" data-i18n-title="title_theme" title="Alternar tema claro/escuro"><span class="svg-ico"><svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span></button>
     </div>
   </header>
 
@@ -1078,21 +1272,22 @@
       <h1 class="titulo-tela" data-i18n="home_title">O que quer fazer?</h1>
       <p class="sub-tela" data-i18n="home_sub">Os ficheiros vão direto de um aparelho para o outro, sem passar pela nuvem.</p>
 
-      <button class="cartao-acao primario" id="botaoInicioEnviar" type="button">
-        <span class="acao-icone"><svg viewBox="0 0 24 24"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg></span>
-        <span>
-          <span class="acao-titulo" data-i18n="send">Enviar</span>
-          <span class="acao-desc" data-i18n="send_desc">Gerar código e QR code</span>
-        </span>
-      </button>
-
-      <button class="cartao-acao secundario-card" id="botaoInicioReceber" type="button">
-        <span class="acao-icone"><svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M19 12l-7 7-7-7"/></svg></span>
-        <span>
-          <span class="acao-titulo" data-i18n="receive">Receber</span>
-          <span class="acao-desc" data-i18n="receive_desc">Digitar o código da sala</span>
-        </span>
-      </button>
+      <div class="grade-inicio">
+        <button class="cartao-acao primario" id="botaoInicioEnviar" type="button">
+          <span class="acao-icone"><svg viewBox="0 0 24 24"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg></span>
+          <span>
+            <span class="acao-titulo" data-i18n="send">Enviar</span>
+            <span class="acao-desc" data-i18n="send_desc">Gerar código e QR code</span>
+          </span>
+        </button>
+        <button class="cartao-acao secundario-card" id="botaoInicioReceber" type="button">
+          <span class="acao-icone"><svg viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M19 12l-7 7-7-7"/></svg></span>
+          <span>
+            <span class="acao-titulo" data-i18n="receive">Receber</span>
+            <span class="acao-desc" data-i18n="receive_desc">Digitar o código da sala</span>
+          </span>
+        </button>
+      </div>
 
       <div class="salas-recentes" id="salasRecentesInicio" style="display:none; justify-content:center;"></div>
       <button type="button" class="chip-aparelho-editar" id="botaoEditarNomeAparelho" data-i18n-title="edit_device_name" data-i18n-aria="edit_device_name" title="Alterar nome do aparelho">
@@ -1107,18 +1302,18 @@
   <main class="tela" id="telaLigar">
     <button class="btn-voltar" id="botaoVoltarLigar" type="button" data-i18n="back">← Voltar</button>
     <div class="tela-central">
-      <h1 class="titulo-tela" id="tituloLigar">Digite o código da sala</h1>
-      <p class="sub-tela" id="subLigar">Escreva o código que aparece no outro aparelho.</p>
+      <h1 class="titulo-tela" id="tituloLigar">Ligue o outro aparelho</h1>
+      <p class="sub-tela" id="subLigar">Aponte a câmera do celular para o QR code ou partilhe o código abaixo.</p>
 
-      <div class="cartao-ui" id="blocoEnviarSala" style="display:none;">
+      <div class="cartao-ui" id="blocoEnviarSala">
         <div id="areaQrCode" style="display:block; text-align:center;">
-          <div style="display:inline-block; background:#fff; padding:10px; border-radius:14px;">
-            <img id="imagemQrCode" width="180" height="180" alt="QR code para entrar na sala" style="display:block;">
+          <div style="display:inline-block; background:#fff; padding:12px; border-radius:14px;">
+            <img id="imagemQrCode" width="200" height="200" alt="QR code para entrar na sala pelo celular" style="display:block;">
           </div>
         </div>
         <div class="codigo-destaque" id="codigoDestaque">---</div>
         <div class="linha-acoes-codigo">
-          <button id="botaoCopiarCodigo" class="btn-primario" type="button" data-i18n="copy">Copiar</button>
+          <button id="botaoCopiarCodigo" class="btn-primario" type="button" data-i18n="copy_code" data-i18n-title="copy_code">Copiar código</button>
           <button id="botaoNovoCodigo" class="btn-secundario-ui" type="button" data-i18n="new_code">Novo código</button>
         </div>
         <button id="botaoPartilharLink" class="btn-partilhar-link" type="button">
@@ -1128,7 +1323,7 @@
         <button id="botaoAlternarParaReceber" class="link-discreto" type="button" data-i18n="have_code">Já tenho um código</button>
       </div>
 
-      <div class="cartao-ui" id="blocoReceberSala">
+      <div class="cartao-ui" id="blocoReceberSala" style="display:none;">
         <input type="text" id="campoSala" data-i18n-placeholder="room_placeholder" placeholder="Ex.: abc-def-ghi" autocomplete="off">
         <button id="botaoConectar" class="btn-primario" type="button" data-i18n="enter_room">Entrar na sala</button>
         <button id="botaoQrCode" class="btn-secundario-ui" type="button" style="display:none;">Mostrar QR code</button>
@@ -1142,8 +1337,8 @@
   <!-- Ecrã 3: Principal (ligado) -->
   <main class="tela" id="telaPrincipal">
     <div class="barra-sala">
-      <button class="btn-voltar" id="botaoVoltarPrincipal" type="button" data-i18n="switch_room">← Trocar sala</button>
-      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+      <div class="barra-sala-info">
+        <button class="btn-voltar" id="botaoVoltarPrincipal" type="button" data-i18n="switch_room">← Trocar sala</button>
         <span class="pill-aparelho" id="salaAtualPill"></span>
         <span class="pill-aparelho" id="nomePeerPill"></span>
       </div>
@@ -1154,7 +1349,7 @@
     <section class="painel">
       <h2 data-i18n="send_files_title">Enviar arquivos</h2>
       <div id="dropzone">
-        <strong data-i18n="drop_web_strong">Toque aqui</strong> <span data-i18n="drop_web_rest">para escolher fotos, vídeos ou documentos</span>
+        <strong data-i18n="drop_desktop_strong">Arraste arquivos aqui</strong> <span data-i18n="drop_desktop_rest">ou clique para escolher — pode selecionar vários de uma vez.</span>
         <input type="file" id="campoArquivo" multiple style="display:none">
       </div>
       <div id="resumoFila"></div>
@@ -1179,12 +1374,19 @@
     <section class="painel">
       <h2 data-i18n="received_title">Recebidos</h2>
       <div class="lista-arquivos" id="listaRecebimento">
-        <p class="vazio" id="recebimentoVazio" data-i18n="no_recv_web">Nenhum arquivo recebido ainda.</p>
-      </div>
-      <div class="aviso-memoria">
-        <span data-i18n="web_memory_note">No navegador, ficheiros recebidos ficam em memória até descarregar. Para ficheiros muito grandes, prefira o app do Windows.</span>
+        <p class="vazio" id="recebimentoVazio" data-i18n="no_recv_desktop">Nenhum arquivo recebido ainda. Arquivos recebidos são salvos automaticamente na sua pasta Downloads.</p>
       </div>
     </section>
+
+    <details class="painel-detalhe" id="detalheHistorico">
+      <summary><span data-i18n="history_title">Histórico</span> <span id="contadorHistorico"></span></summary>
+      <div class="detalhe-corpo">
+        <div style="display:flex; justify-content:flex-end; margin-bottom:10px;">
+          <button id="botaoLimparHistorico" class="mini" data-i18n="clear_history">Limpar histórico</button>
+        </div>
+        <div class="lista-arquivos" id="listaHistorico"></div>
+      </div>
+    </details>
 
     <details class="painel-detalhe" id="detalheRegistro">
       <summary data-i18n="tech_log">Registo técnico</summary>
@@ -1194,7 +1396,7 @@
     </details>
   </main>
 
-  <!-- Ecrã 4: Celular aceitar (fiel ao mockup Sinapse) -->
+  <!-- Ecrã 4: Aceitar / Recusar (fiel ao mockup Sinapse) -->
   <div id="telaAceitar" role="dialog" aria-modal="true" aria-labelledby="tituloAceitar">
     <div class="aceitar-inner">
       <div class="aceitar-topo">
@@ -1209,7 +1411,6 @@
           <span id="aceitarMetaArquivo">0 MB</span>
         </div>
         <p class="aceitar-aviso" data-i18n="mobile_data_warn">Se estiver com dados móveis, este arquivo vai gastar dados.</p>
-        <p class="aceitar-aviso-grande" id="aceitarAvisoGrande" data-i18n="large_file_warn">Atenção: ficheiro grande — no navegador ele fica em memória até descarregar.</p>
         <div class="aceitar-botoes">
           <button id="botaoAceitarArquivo" class="btn-primario" type="button" data-i18n="accept_btn">Aceitar</button>
           <button id="botaoRecusarArquivo" class="btn-secundario-ui" type="button" data-i18n="reject_btn">Recusar</button>
@@ -1217,7 +1418,6 @@
       </div>
     </div>
   </div>
-
 
   <!-- Modal de idiomas com pesquisa -->
   <div id="modalIdioma" role="dialog" aria-modal="true" aria-labelledby="modalIdiomaTitulo">
@@ -1272,19 +1472,62 @@
     </div>
   </div>
 
-  <div id="rodape">Sinapse (web) v1.15.0 — mesma sala e mesmo código funcionam com o app do Windows</div>
+  <div id="rodapeVersao"></div>
 
-<script src="/socket.io/socket.io.js"></script>
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
 <script>
-  const socket = io(); // mesma origem — não precisa de URL, é a própria página que serve o socket.io
+  // Ponte nativa opcional. No navegador, o Sinapse usa apenas APIs Web.
+  const desktop = window.sinapseDesktop || null;
 
-  // STUN: descobre o endereço público de cada aparelho — resolve a maioria
-  // das conexões. TURN: usado só quando o direto falha (redes com CGNAT,
-  // firewalls restritivos, comum em internet móvel/dados).
+  async function copiarTexto(texto) {
+    if (desktop) return desktop.copiarTexto(String(texto));
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(String(texto));
+      return;
+    }
+    const campo = document.createElement('textarea');
+    campo.value = String(texto);
+    campo.style.position = 'fixed';
+    campo.style.opacity = '0';
+    document.body.appendChild(campo);
+    campo.select();
+    document.execCommand('copy');
+    campo.remove();
+  }
+
+  function abrirExterno(url) {
+    if (desktop) return desktop.abrirExterno(url);
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
+
+  function nomeBase(caminho) {
+    return String(caminho || '').split(/[\\/]/).pop() || 'arquivo';
+  }
+
+  // Atualize este número sempre que gerar um novo .exe — é o que aparece
+  // no rodapé da tela e ajuda a confirmar, sem precisar checar datas de
+  // arquivo, se duas pessoas estão rodando a mesma versão.
+  const VERSAO_APP = '1.15.0';
+  const DATA_BUILD = '28/12/2026';
+
+  const URL_SERVIDOR = 'https://jorge-p2p-servidor.onrender.com';
+
+  if (typeof window.io !== 'function') throw new Error('Não foi possível carregar o cliente Socket.IO. Verifique a ligação à internet.');
+  const socket = window.io(URL_SERVIDOR);
+
+  // STUN: descobre o endereço público de cada computador — resolve a maioria
+  // das conexões, inclusive entre redes domésticas diferentes.
+  // TURN: usado só quando o direto falha (redes com CGNAT, firewalls
+  // restritivos, comum em internet móvel). Nesse caso os dados passam por
+  // este servidor de retransmissão em vez de ir direto de um computador
+  // para o outro. O navegador sempre tenta o caminho direto primeiro.
   //
-  // As credenciais do TURN não ficam mais fixas aqui — são pedidas ao
-  // servidor (mesma origem, então basta "/turn-credentials") e expiram
-  // sozinhas depois de 1 hora.
+  // As credenciais do TURN NÃO ficam mais escritas aqui — isso era um risco
+  // de segurança real (qualquer um que abrisse o .exe ou a página web
+  // conseguia extrair e usar a cota gratuita). Em vez disso, o app pede
+  // credenciais novas ao servidor a cada conexão, e elas expiram sozinhas
+  // depois de 1 hora — mesmo que alguém capture uma, ela logo para de
+  // funcionar.
   let CONFIG_ICE = {
     iceServers: [
       { urls: 'stun:stun.l.google.com:19302' },
@@ -1294,53 +1537,89 @@
 
   async function buscarCredenciaisTurn() {
     try {
-      const resposta = await fetch('/turn-credentials', { signal: AbortSignal.timeout(8000) });
+      const resposta = await fetch(URL_SERVIDOR + '/turn-credentials', { signal: AbortSignal.timeout(8000) });
       if (!resposta.ok) throw new Error('servidor respondeu ' + resposta.status);
       const dados = await resposta.json();
       if (Array.isArray(dados.iceServers) && dados.iceServers.length > 0) {
         CONFIG_ICE = { iceServers: dados.iceServers };
       }
     } catch (erro) {
+      // Sem TURN, a conexão direta ainda funciona normalmente — só fica
+      // sem alternativa para redes que exigem retransmissor.
       anotar('Não foi possível obter credenciais de retransmissão do servidor: ' + erro.message);
     }
   }
   
-  const TAMANHO_BLOCO = 256 * 1024;
-  let LIMITE_BUFFER = 4 * 1024 * 1024;
+  const TAMANHO_BLOCO = 256 * 1024;       // 256 KB por pedaço
+  let LIMITE_BUFFER = 4 * 1024 * 1024;  // bem abaixo do teto de 16MB que o Chromium impõe a cada canal
+  // Prazo de espera do "buffer liberar" — dispara várias vezes durante um
+  // mesmo arquivo (a cada pedaço), então não depende do tamanho total.
+  // Mais generoso quando a conexão está no retransmissor (TURN), que tem
+  // mais atraso natural que uma conexão direta.
   let PRAZO_BUFFER = 60000;
-  let usandoRelay = false;
+  let usandoRelay = false; // atualizado sozinho em identificarTipoDeConexao
+
+  // Calcula a "impressão digital" (SHA-256) de um arquivo em disco, lendo em
+  // pedaços (stream) em vez de carregar tudo de uma vez na memória — funciona
+  // bem mesmo para arquivos de vários GB. Usada nos dois lados: quem envia
+  // calcula antes de mandar, quem recebe calcula depois de salvar, e os dois
+  // precisam bater para confirmar que o arquivo chegou intacto.
+  async function calcularHashArquivo(origem) {
+    // Electron calcula em streaming no processo principal, sem carregar o ficheiro na RAM.
+    if (desktop && typeof origem === 'string') return desktop.calcularHashArquivo(origem);
+    // Na Web, WebCrypto exige um ArrayBuffer completo. Limitamos o tamanho para
+    // evitar consumo excessivo de memória; a transferência continua sem hash se exceder.
+    const arquivo = origem;
+    if (!arquivo || typeof arquivo.arrayBuffer !== 'function') throw new Error('ficheiro indisponível para verificação');
+    if (arquivo.size > 128 * 1024 * 1024) throw new Error('verificação Web desativada para ficheiros acima de 128 MB');
+    const digest = await crypto.subtle.digest('SHA-256', await arquivo.arrayBuffer());
+    return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  // Prazo de espera pela confirmação do arquivo INTEIRO — este sim precisa
+  // crescer com o tamanho: 90 segundos é de sobra para uma foto, mas curto
+  // demais para um vídeo de 300MB passando por um retransmissor lento.
+  // A conta é: um tempo-base (cobre a demora de handshake/disco) mais um
+  // tempo por MB, mais generoso quando sabemos que está no TURN.
   const BASE_ACK_DIRETO = 30000;
   const BASE_ACK_RELAY = 90000;
-  const MS_POR_MB_DIRETO = 5000;
-  const MS_POR_MB_RELAY = 6000;
-  const PRAZO_ACK_MAXIMO = 20 * 60 * 1000;
+  const MS_POR_MB_DIRETO = 5000;  // margem de ~1 MB/s numa conexão direta
+  const MS_POR_MB_RELAY = 6000;   // margem de ~170 KB/s — conservador para o retransmissor gratuito
+  const PRAZO_ACK_MAXIMO = 20 * 60 * 1000; // nunca espera mais que 20 min, nem para arquivo enorme
+
   function calcularPrazoAck(tamanhoBytes) {
     const base = usandoRelay ? BASE_ACK_RELAY : BASE_ACK_DIRETO;
     const msPorMB = usandoRelay ? MS_POR_MB_RELAY : MS_POR_MB_DIRETO;
-    return Math.min(base + (tamanhoBytes / (1024 * 1024)) * msPorMB, PRAZO_ACK_MAXIMO);
+    const tamanhoMB = tamanhoBytes / (1024 * 1024);
+    return Math.min(base + tamanhoMB * msPorMB, PRAZO_ACK_MAXIMO);
   }
-  const NUM_CANAIS = 4; // precisa bater com o app do Windows para o protocolo funcionar igual
+
+  const NUM_CANAIS = 4;                   // canais paralelos — o teto de velocidade é por canal, não da conexão inteira
 
   let roomId = '';
   let souIniciador = false;
   let peerConnection = null;
-  let canais = [];
+  let canais = [];          // um RTCDataChannel por "pista" paralela
   let canaisAbertos = 0;
   let candidatosPendentes = [];
-  let resolverAck = null;
-  let resolverRetomada = null; // espera a resposta 'retomar-de' ao reenviar um arquivo que ficou pela metade
-  let recebendo = null; // { info, dados: Uint8Array, posicoes[], totalRecebido, pendentes... }
 
+  // --- Elementos da tela ------------------------------------------------
   const el = (id) => document.getElementById(id);
   const estado = el('estado');
   const estadoTexto = el('estadoTexto');
   const tipoConexao = el('tipoConexao');
-  const registro = el('registro');
+  const botaoConectar = el('botaoConectar');
+  const botaoNovoCodigo = el('botaoNovoCodigo');
+  const botaoCopiarCodigo = el('botaoCopiarCodigo');
+  const dropzone = el('dropzone');
+  const campoArquivo = el('campoArquivo');
   const listaEnvio = el('listaEnvio');
   const envioVazio = el('envioVazio');
   const listaRecebimento = el('listaRecebimento');
   const recebimentoVazio = el('recebimentoVazio');
-
+  const registro = el('registro');
+  const listaHistorico = el('listaHistorico');
+  const botaoLimparHistorico = el('botaoLimparHistorico');
 
 
   // --- Ícones SVG minimalistas (substituem emojis em todos os ecrãs) ------
@@ -1492,7 +1771,6 @@
     return mapa[texto] ? t(mapa[texto]) : texto;
   }
 
-
   function renderizarListaIdiomas(filtro) {
     const lista = document.getElementById('listaIdiomas');
     if (!lista) return;
@@ -1543,7 +1821,6 @@
     if (badge) badge.textContent = codigoCurtoIdioma(idiomaAtual);
     renderizarListaIdiomas((document.getElementById('buscaIdioma') || {}).value || '');
   }
-
 
   function aplicarIdioma(codigo, salvar) {
     idiomaAtual = IDIOMAS[codigo] ? codigo : 'pt';
@@ -1610,12 +1887,12 @@
     document.querySelectorAll('.btn-retry, .btn-tentar-novamente').forEach((b) => {
       b.textContent = t('btn_retry');
     });
-    document.querySelectorAll('.btn-copiar-texto').forEach((b) => {
-      if (b.dataset.copiado !== '1') b.textContent = t('copy');
-    });
 
-    const rod = document.getElementById('rodape');
-    if (rod) rod.textContent = t('footer_web');
+    if (typeof desenharHistorico === 'function' && document.getElementById('listaHistorico')) {
+      try { desenharHistorico(); } catch (e) {}
+    }
+    const rod = document.getElementById('rodapeVersao');
+    if (rod) rod.textContent = `Sinapse v${VERSAO_APP} · ${DATA_BUILD}`;
   }
 
   idiomaAtual = detectarIdiomaInicial();
@@ -1661,19 +1938,7 @@
     }
   }
 
-  function formatarVelocidade(bytesPorSegundo) {
-    if (!isFinite(bytesPorSegundo) || bytesPorSegundo <= 0) return '';
-    if (bytesPorSegundo < 1024 * 1024) return (bytesPorSegundo / 1024).toFixed(0) + ' KB/s';
-    return (bytesPorSegundo / 1024 / 1024).toFixed(1) + ' MB/s';
-  }
-
-  function formatarDuracaoEVelocidade(tamanhoBytes, ms) {
-    const seg = Math.max(0.1, ms / 1000);
-    const vel = formatarVelocidade(tamanhoBytes / seg);
-    const tempoTxt = seg >= 60 ? `${Math.floor(seg / 60)}m ${Math.round(seg % 60)}s` : `${seg.toFixed(1)} s`;
-    return `${formatar(tamanhoBytes)} em ${tempoTxt}${vel ? ' · ' + vel : ''}`;
-  }
-
+  // --- Navegação entre ecrãs e identificação do aparelho -----------------
   function formatarEta(segundosRestantes) {
     if (!isFinite(segundosRestantes) || segundosRestantes <= 0) return '';
     if (segundosRestantes < 2) return '';
@@ -1762,22 +2027,16 @@
   }
 
   const NOME_APARELHO_PADRAO = (() => {
-    const ua = navigator.userAgent || '';
-    if (/iPhone/i.test(ua)) return 'iPhone';
-    if (/iPad/i.test(ua)) return 'iPad';
-    if (/Android/i.test(ua)) return 'Android';
-    if (/Windows/i.test(ua)) return 'Windows (web)';
-    if (/Macintosh|Mac OS/i.test(ua)) return 'macOS (web)';
-    if (/Linux/i.test(ua)) return 'Linux (web)';
-    return 'Navegador';
+    if (process.platform === 'win32') return 'Windows (PC)';
+    if (process.platform === 'darwin') return 'macOS (PC)';
+    return 'Linux (PC)';
   })();
-
   let peerAceitaOferta = false;
   let nomeOutroAparelho = '';
   let resolverOferta = null;
   let ofertaAtualId = null;
   let ofertaPendenteRecebimento = null;
-  let modoLigar = 'receber';
+  let modoLigar = 'enviar';
   let telaAtual = 'inicio';
 
   function irParaTela(nome) {
@@ -1796,137 +2055,29 @@
     if (salaPill) salaPill.textContent = roomId ? t('room_label') + ' ' + roomId : '';
     if (peerPill) peerPill.textContent = nomeOutroAparelho ? t('connected_to') + ' ' + nomeOutroAparelho : '';
   }
-  function anotar(texto) {
-    const hora = new Date().toLocaleTimeString('pt-BR');
-    registro.textContent += `${hora}  ${texto}\n`;
-    registro.scrollTop = registro.scrollHeight;
-  }
-  function escapar(t) { return String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
-  function formatar(bytes) {
-    if (bytes < 1024) return bytes + ' B';
-    if (bytes < 1024*1024) return (bytes/1024).toFixed(1) + ' KB';
-    if (bytes < 1024*1024*1024) return (bytes/1024/1024).toFixed(1) + ' MB';
-    return (bytes/1024/1024/1024).toFixed(2) + ' GB';
-  }
-  function calcularPartes(tamanho, n) {
-    n = Math.max(1, n);
-    const base = Math.floor(tamanho / n);
-    const partes = [];
-    for (let i = 0; i < n; i++) {
-      const inicio = i * base;
-      const fim = (i === n - 1) ? tamanho : inicio + base;
-      partes.push({ inicio, fim });
-    }
-    return partes;
+
+  function formatarDuracaoEVelocidade(tamanhoBytes, ms) {
+    const seg = Math.max(0.1, ms / 1000);
+    const vel = formatarVelocidade(tamanhoBytes / seg);
+    const tempoTxt = seg >= 60 ? `${Math.floor(seg / 60)}m ${Math.round(seg % 60)}s` : `${seg.toFixed(1)} s`;
+    return `${formatar(tamanhoBytes)} em ${tempoTxt}${vel ? ' · ' + vel : ''}`;
   }
 
-  // Notificação — só funciona bem no Chrome/Android; no Safari/iPhone o
-  // navegador pode simplesmente ignorar, sem quebrar nada.
-  if (window.Notification && Notification.permission === 'default') {
-    Notification.requestPermission().catch(() => {});
-  }
-  function notificar(titulo, corpo) {
-    try {
-      if (window.Notification && Notification.permission === 'granted') {
-        new Notification(titulo, { body: corpo, icon: 'icon.png' });
-      }
-    } catch (erro) { /* silencioso — não é crítico numa página web */ }
-  }
-
-  // Código de sala aleatório (mesmo alfabeto do app do Windows, então os
-  // códigos gerados de um lado ou de outro têm sempre o mesmo formato).
+  // Código de sala aleatório: evita que duas pessoas estranhas usando o
+  // app ao mesmo tempo digitem por coincidência o mesmo código simples
+  // (tipo "123") e acabem conectadas uma à outra sem perceber. O alfabeto
+  // evita 0/O, 1/I/l — fáceis de confundir ao digitar de outro dispositivo.
   const ALFABETO_CODIGO = 'abcdefghjkmnpqrstuvwxyz23456789';
   function gerarCodigoAleatorio() {
-    const grupo = () => Array.from({length:3}, () => ALFABETO_CODIGO[Math.floor(Math.random()*ALFABETO_CODIGO.length)]).join('');
+    const grupo = () => Array.from({ length: 3 }, () =>
+      ALFABETO_CODIGO[Math.floor(Math.random() * ALFABETO_CODIGO.length)]
+    ).join('');
     return `${grupo()}-${grupo()}-${grupo()}`;
   }
-  // Se a página foi aberta a partir de um QR code (link tipo
-  // "?sala=abc-def-123"), usa esse código pronto em vez de gerar um novo —
-  // é assim que escanear o QR do app do Windows já deixa tudo preenchido.
-  const codigoDaUrl = new URLSearchParams(location.search).get('sala');
-  el('campoSala').value = codigoDaUrl ? codigoDaUrl : gerarCodigoAleatorio();
+  el('campoSala').value = gerarCodigoAleatorio();
+  if (el('codigoDestaque')) el('codigoDestaque').textContent = el('campoSala').value;
 
-  function formatarData(iso) {
-    const d = new Date(iso);
-    if (isNaN(d)) return '';
-    return d.toLocaleDateString('pt-BR') + ' às ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-  }
-
-  // --- Compartilhar texto/link rápido -------------------------------------
-  const LIMITE_TEXTO_RAPIDO = 4000;
-  const REGEX_LINK = /^(https?:\/\/|www\.)\S+$/i;
-
-  function enviarTextoRapido() {
-    const campo = el('campoTextoRapido');
-    const texto = campo.value.trim();
-    if (!texto) return;
-    if (texto.length > LIMITE_TEXTO_RAPIDO) {
-      anotar('Texto muito longo (máximo ' + LIMITE_TEXTO_RAPIDO + ' caracteres).');
-      return;
-    }
-    if (!canais[0] || canais[0].readyState !== 'open') {
-      anotar('Conecte-se com a outra pessoa antes de mandar um texto.');
-      return;
-    }
-    canais[0].send(JSON.stringify({ tipo: 'texto', valor: texto }));
-    campo.value = '';
-    anotar('Texto enviado: ' + (texto.length > 60 ? texto.slice(0, 60) + '…' : texto));
-  }
-
-  el('botaoEnviarTexto').addEventListener('click', enviarTextoRapido);
-  el('campoTextoRapido').addEventListener('keydown', (evento) => {
-    if (evento.key === 'Enter') enviarTextoRapido();
-  });
-
-  function receberTextoRapido(texto) {
-    if (typeof texto !== 'string' || !texto) return;
-    recebimentoVazio.style.display = 'none';
-
-    const ehLink = REGEX_LINK.test(texto.trim());
-    const cartao = document.createElement('div');
-    cartao.className = 'item-texto';
-
-    const conteudo = document.createElement('div');
-    conteudo.className = 'conteudo';
-    if (ehLink) {
-      const link = document.createElement('a');
-      link.href = texto.startsWith('http') ? texto : 'https://' + texto;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      link.textContent = texto;
-      conteudo.appendChild(link);
-    } else {
-      conteudo.textContent = texto;
-    }
-    const quando = document.createElement('div');
-    quando.className = 'quando';
-    quando.textContent = formatarData(new Date().toISOString());
-    conteudo.appendChild(quando);
-
-    const botaoCopiar = document.createElement('button');
-    botaoCopiar.className = 'secundario btn-copiar-texto';
-    botaoCopiar.textContent = t('copy');
-    botaoCopiar.addEventListener('click', () => {
-      if (navigator.clipboard) navigator.clipboard.writeText(texto).catch(() => {});
-      botaoCopiar.dataset.copiado = '1';
-      botaoCopiar.textContent = t('copied');
-      setTimeout(() => {
-        botaoCopiar.dataset.copiado = '0';
-        botaoCopiar.textContent = t('copy');
-      }, 1500);
-    });
-
-    cartao.appendChild(conteudo);
-    cartao.appendChild(botaoCopiar);
-    listaRecebimento.prepend(cartao);
-
-    anotar('Mensagem recebida: ' + (texto.length > 60 ? texto.slice(0, 60) + '…' : texto));
-    notificar('Mensagem recebida', texto.length > 80 ? texto.slice(0, 80) + '…' : texto);
-  }
-
-  // --- Salas recentes (lembrete de conveniência, salvo neste navegador) ---
-  // localStorage aqui é por navegador/aparelho — não sincroniza entre o
-  // celular e o PC, cada um guarda a sua própria lista.
+  // --- Salas recentes (lembrete de conveniência, salvo neste computador) ---
   const SALAS_RECENTES_CHAVE = 'sinapse_salas_recentes';
   const LIMITE_SALAS_RECENTES = 5;
 
@@ -1944,7 +2095,7 @@
     let lista = carregarSalasRecentes().filter((s) => s.codigo !== codigo);
     lista.unshift({ codigo, quando: new Date().toISOString() });
     if (lista.length > LIMITE_SALAS_RECENTES) lista.length = LIMITE_SALAS_RECENTES;
-    try { localStorage.setItem(SALAS_RECENTES_CHAVE, JSON.stringify(lista)); } catch (erro) { /* armazenamento cheio/bloqueado — não é crítico */ }
+    localStorage.setItem(SALAS_RECENTES_CHAVE, JSON.stringify(lista));
     desenharSalasRecentes();
   }
 
@@ -1976,8 +2127,64 @@
       }
     });
   }
-  desenharSalasRecentes();
 
+  function anotar(texto) {
+    const hora = new Date().toLocaleTimeString('pt-BR');
+    registro.textContent += `${hora}  ${texto}\n`;
+    registro.scrollTop = registro.scrollHeight;
+  }
+
+  // Notificação nativa do Windows (Central de Ações). Se por algum motivo
+  // o sistema recusar (raro), só registra no log em vez de quebrar o app.
+  function notificar(titulo, corpo) {
+    try {
+      new Notification(titulo, { body: corpo });
+    } catch (erro) {
+      anotar('Não foi possível mostrar a notificação: ' + erro.message);
+    }
+  }
+
+  function formatar(bytes) {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    if (bytes < 1024 * 1024 * 1024) return (bytes / 1024 / 1024).toFixed(1) + ' MB';
+    return (bytes / 1024 / 1024 / 1024).toFixed(2) + ' GB';
+  }
+
+  // --- Progresso no ícone da barra de tarefas do Windows -------------------
+  // Atualiza a barra de progresso do Windows quando a ponte Electron existe.
+  function atualizarBarraTarefas(fracao) {
+    try { if (desktop) desktop.atualizarProgresso(fracao); } catch (erro) { /* não crítico */ }
+  }
+
+  // Chamado sempre que uma transferência termina (de qualquer jeito) — só
+  // apaga a barra se não sobrou mais nenhuma outra rolando.
+  function talvezLimparBarraTarefas() {
+    if (filaEnvio.length === 0 && !enviandoAgora && !recebendo && !itemAguardandoReconexao) {
+      atualizarBarraTarefas(-1);
+    }
+  }
+
+  function formatarVelocidade(bytesPorSegundo) {
+    if (!isFinite(bytesPorSegundo) || bytesPorSegundo <= 0) return '';
+    if (bytesPorSegundo < 1024 * 1024) return (bytesPorSegundo / 1024).toFixed(0) + ' KB/s';
+    return (bytesPorSegundo / 1024 / 1024).toFixed(1) + ' MB/s';
+  }
+
+  // Divide um arquivo em N faixas de bytes contíguas, uma por canal paralelo.
+  function calcularPartes(tamanho, n) {
+    n = Math.max(1, n);
+    const base = Math.floor(tamanho / n);
+    const partes = [];
+    for (let i = 0; i < n; i++) {
+      const inicio = i * base;
+      const fim = (i === n - 1) ? tamanho : inicio + base;
+      partes.push({ inicio, fim });
+    }
+    return partes;
+  }
+
+  // --- Cartão visual de um arquivo (envio ou recebimento) -----------------
   function criarCartaoArquivo(nome, tamanho) {
     const cartao = document.createElement('div');
     cartao.className = 'item-arquivo';
@@ -1988,8 +2195,13 @@
       </div>
       <div class="barra"><div></div></div>
     `;
-    return { elemento: cartao, status: cartao.querySelector('.item-status'), barraInterna: cartao.querySelector('.barra > div') };
+    return {
+      elemento: cartao,
+      status: cartao.querySelector('.item-status'),
+      barraInterna: cartao.querySelector('.barra > div')
+    };
   }
+
   function atualizarCartao(cartao, texto, pct, classe) {
     cartao.status.textContent = traduzirStatusCartao(texto);
     cartao.status.className = 'item-status' + (classe ? ' ' + classe : '');
@@ -1999,41 +2211,299 @@
     if (classe === 'erro') cartao.elemento.classList.add('falhou');
     if (classe === 'pausado') cartao.elemento.classList.add('pausado');
   }
+
+  // Atualizar a tela a cada pedaço recebido/enviado deixa a transferência
+  // mais lenta (cada atualização visual rouba tempo do processador). Esta
+  // função só deixa passar uma atualização a cada ~120ms ou quando o
+  // arquivo termina — o resto do tempo fica livre só para transferir dados.
   function progressoComLimite() {
-    let ultimo = 0;
+    let ultimoEnvio = 0;
     return (cartao, prefixo, pct, extra) => {
       const agora = Date.now();
-      if (pct < 100 && agora - ultimo < 120) return;
-      ultimo = agora;
+      if (pct < 100 && agora - ultimoEnvio < 120) return;
+      ultimoEnvio = agora;
       atualizarCartao(cartao, `${prefixo}: ${pct}%${extra ? ' · ' + extra : ''}`, pct);
     };
   }
 
-  function abortarTransferenciasEmAndamento(motivo, recuperavel) {
-    if (resolverAck) { resolverAck.reject(new Error(motivo)); resolverAck = null; }
-    if (resolverRetomada) { resolverRetomada.reject(new Error(motivo)); resolverRetomada = null; }
-    if (resolverOferta) { resolverOferta.reject(new Error(motivo)); resolverOferta = null; ofertaAtualId = null; }
-    if (!recuperavel) fecharTelaAceitar();
-    if (recebendo) {
-      const alvo = recebendo;
-      if (recuperavel) {
-        // Mantém o que já chegou (fica na memória desta página). Se a outra
-        // pessoa reenviar este mesmo arquivo avisando que é uma retomada,
-        // iniciarRecebimento() reconhece e continua daqui.
-        atualizarCartao(alvo.cartao, 'conexão caiu — retoma ao reconectar', null, 'pausado');
-        anotar('Recebimento de ' + alvo.nome + ' pausado: ' + motivo);
+  // --- Histórico de transferências (salvo em disco) -----------------------
+  // Fica em C:\Users\<você>\AppData\Roaming\Sinapse\historico.json
+  // Como é um arquivo de verdade, o histórico continua lá depois de fechar
+  // o app — diferente das listas de "Enviar" e "Recebidos", que são só da
+  // sessão atual e somem quando a janela fecha.
+
+  const LIMITE_HISTORICO = 200; // guarda as 200 transferências mais recentes
+
+  let arquivoHistorico = null; // caminho completo do historico.json
+  let historico = [];          // a lista carregada na memória
+
+  // Nomes de arquivo podem conter caracteres como < > & " que quebrariam o
+  // HTML (ou permitiriam injetar código). Esta função os neutraliza.
+  function escapar(texto) {
+    return String(texto).replace(/[&<>"]/g, (c) => (
+      { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]
+    ));
+  }
+
+  // --- Compartilhar texto/link rápido -------------------------------------
+  // Pra quando você só quer mandar um link, uma senha, um recado curto —
+  // sem precisar transformar isso num arquivo .txt. Vai pelo mesmo canal de
+  // controle já aberto (canais[0]), como uma mensagem de texto simples.
+  const LIMITE_TEXTO_RAPIDO = 4000; // generoso pra um link ou recado, sem abrir espaço pra abuso
+  const REGEX_LINK = /^(https?:\/\/|www\.)\S+$/i;
+
+  function enviarTextoRapido() {
+    const campo = el('campoTextoRapido');
+    const texto = campo.value.trim();
+    if (!texto) return;
+    if (texto.length > LIMITE_TEXTO_RAPIDO) {
+      anotar('Texto rápido muito longo (máximo ' + LIMITE_TEXTO_RAPIDO + ' caracteres) — para algo maior, mande como arquivo.');
+      return;
+    }
+    if (!canais[0] || canais[0].readyState !== 'open') {
+      anotar('Conecte-se com a outra pessoa antes de mandar um texto.');
+      return;
+    }
+    canais[0].send(JSON.stringify({ tipo: 'texto', valor: texto }));
+    campo.value = '';
+    anotar('Texto enviado: ' + (texto.length > 60 ? texto.slice(0, 60) + '…' : texto));
+  }
+
+  el('botaoEnviarTexto').addEventListener('click', enviarTextoRapido);
+  el('campoTextoRapido').addEventListener('keydown', (evento) => {
+    if (evento.key === 'Enter') enviarTextoRapido();
+  });
+
+  function receberTextoRapido(texto) {
+    if (typeof texto !== 'string' || !texto) return;
+    recebimentoVazio.style.display = 'none';
+
+    const ehLink = REGEX_LINK.test(texto.trim());
+    const cartao = document.createElement('div');
+    cartao.className = 'item-texto';
+
+    const conteudo = document.createElement('div');
+    conteudo.className = 'conteudo';
+    if (ehLink) {
+      const link = document.createElement('a');
+      link.href = '#';
+      link.textContent = texto;
+      link.title = 'Abrir no navegador';
+      link.addEventListener('click', (evento) => {
+        evento.preventDefault();
+        const url = texto.startsWith('http') ? texto : 'https://' + texto;
+        abrirExterno(url);
+      });
+      conteudo.appendChild(link);
+    } else {
+      conteudo.textContent = texto;
+    }
+    const quando = document.createElement('div');
+    quando.className = 'quando';
+    quando.textContent = formatarData(new Date().toISOString());
+    conteudo.appendChild(quando);
+
+    const botaoCopiar = document.createElement('button');
+    botaoCopiar.className = 'mini';
+    botaoCopiar.textContent = 'Copiar';
+    botaoCopiar.addEventListener('click', () => {
+      copiarTexto(texto);
+      botaoCopiar.textContent = 'Copiado!';
+      setTimeout(() => { botaoCopiar.textContent = 'Copiar'; }, 1500);
+    });
+
+    cartao.appendChild(conteudo);
+    cartao.appendChild(botaoCopiar);
+    listaRecebimento.prepend(cartao);
+
+    anotar('Mensagem recebida: ' + (texto.length > 60 ? texto.slice(0, 60) + '…' : texto));
+    notificar('Mensagem recebida', texto.length > 80 ? texto.slice(0, 80) + '…' : texto);
+    tocarSom();
+  }
+
+  function formatarData(iso) {
+    const d = new Date(iso);
+    if (isNaN(d)) return '';
+    return d.toLocaleDateString('pt-BR') + ' às ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  // Carrega o histórico do Electron ou do armazenamento local do navegador.
+  async function iniciarHistorico() {
+    try {
+      if (desktop) {
+        const lido = await desktop.lerHistorico();
+        if (Array.isArray(lido)) historico = lido;
       } else {
-        recebendo = null;
-        atualizarWakeLock();
-        atualizarCartao(alvo.cartao, 'falhou: ' + motivo, null, 'erro');
-        anotar('Recebimento de ' + alvo.nome + ' interrompido: ' + motivo);
+        const lido = JSON.parse(localStorage.getItem('sinapse_historico') || '[]');
+        if (Array.isArray(lido)) historico = lido;
       }
+    } catch (erro) {
+      historico = [];
+      anotar('Não foi possível ler o histórico: ' + erro.message);
+    }
+    desenharHistorico();
+  }
+
+  function salvarHistorico() {
+    const dados = JSON.stringify(historico);
+    if (desktop) {
+      desktop.guardarHistorico(dados).catch((erro) => anotar('Não foi possível salvar o histórico: ' + erro.message));
+    } else {
+      try { localStorage.setItem('sinapse_historico', dados); }
+      catch (erro) { anotar('Não foi possível salvar o histórico no navegador: ' + erro.message); }
     }
   }
 
-  // --- Sinalização ---------------------------------------------------------
-  socket.on('connect', () => { mostrarEstado('Pronto. Digite um código de sala.', ''); anotar('Ligado ao servidor.'); });
-  socket.on('connect_error', () => mostrarEstado('Não foi possível ligar ao servidor.', 'erro'));
+  function registrarNoHistorico(dados) {
+    historico.unshift({
+      direcao: dados.direcao,          // 'enviado' ou 'recebido'
+      nome: dados.nome,
+      tamanho: dados.tamanho,
+      caminho: dados.caminho || '',    // só nos recebidos
+      sala: roomId || '',
+      quando: new Date().toISOString()
+    });
+    if (historico.length > LIMITE_HISTORICO) historico.length = LIMITE_HISTORICO;
+    salvarHistorico();
+    desenharHistorico();
+  }
+
+  function desenharHistorico() {
+    listaHistorico.innerHTML = '';
+    botaoLimparHistorico.disabled = historico.length === 0;
+    const cont = el('contadorHistorico');
+    if (cont) cont.textContent = historico.length > 0 ? `(${historico.length})` : '';
+
+    if (historico.length === 0) {
+      listaHistorico.innerHTML = '<p class="vazio">' + escapar(t('history_empty')) + '</p>';
+      return;
+    }
+
+    for (const item of historico) {
+      const recebido = item.direcao === 'recebido';
+      const linha = document.createElement('div');
+      linha.className = 'item-historico';
+      linha.innerHTML = `
+        <div class="seta ${recebido ? 'recebido' : 'enviado'}"><span class="svg-ico">${recebido ? ICONES_SVG.download : ICONES_SVG.upload}</span></div>
+        <div class="hist-info">
+          <div class="hist-nome" title="${escapar(item.nome)}">${badgeCategoriaHTML(item.nome)}<span class="item-nome-texto">${escapar(item.nome)}</span></div>
+          <div class="hist-detalhe">
+            ${t(recebido ? 'hist_received' : 'hist_sent')} · ${formatar(item.tamanho)} · ${formatarData(item.quando)}${item.sala ? ' · ' + t('hist_room') + ' ' + escapar(item.sala) : ''}
+          </div>
+        </div>
+      `;
+
+      if (recebido && item.caminho) {
+        const botao = document.createElement('button');
+        botao.className = 'mini';
+        botao.textContent = t('open_folder');
+        botao.addEventListener('click', () => {
+          if (desktop) desktop.mostrarNoExplorador(item.caminho).catch((erro) => anotar(erro.message));
+          else anotar('O navegador não pode abrir a pasta local de um ficheiro antigo.');
+        });
+        linha.appendChild(botao);
+      }
+
+      listaHistorico.appendChild(linha);
+    }
+  }
+
+  botaoLimparHistorico.addEventListener('click', () => {
+    if (!confirm(t('confirm_clear_history'))) return;
+    historico = [];
+    salvarHistorico();
+    desenharHistorico();
+    anotar('Histórico apagado.');
+  });
+
+  iniciarHistorico();
+  desenharSalasRecentes();
+  el('rodapeVersao').textContent = `Sinapse v${VERSAO_APP} · ${DATA_BUILD}`;
+
+  // --- Preferências de tema e som ---------------------------------------
+  // localStorage funciona tanto no Electron como nos navegadores modernos.
+  const botaoTema = el('botaoTema');
+  const botaoSom = el('botaoSom');
+
+  function aplicarTema(claro) {
+    document.body.classList.toggle('tema-claro', claro);
+    botaoTema.innerHTML = `<span class="svg-ico">${claro ? ICONES_SVG.sun : ICONES_SVG.moon}</span>`;
+  }
+  let temaClaro = localStorage.getItem('sinapse_tema') === 'claro';
+  aplicarTema(temaClaro);
+  botaoTema.addEventListener('click', () => {
+    temaClaro = !temaClaro;
+    aplicarTema(temaClaro);
+    localStorage.setItem('sinapse_tema', temaClaro ? 'claro' : 'escuro');
+  });
+
+  let somLigado = localStorage.getItem('sinapse_som') !== 'nao';
+  function atualizarBotaoSom() {
+    botaoSom.innerHTML = `<span class="svg-ico">${somLigado ? ICONES_SVG.volumeOn : ICONES_SVG.volumeOff}</span>`;
+  }
+  atualizarBotaoSom();
+  botaoSom.addEventListener('click', () => {
+    somLigado = !somLigado;
+    localStorage.setItem('sinapse_som', somLigado ? 'sim' : 'nao');
+    atualizarBotaoSom();
+  });
+
+  // Bipe curto e discreto — gerado na hora com o próprio navegador, sem
+  // precisar de nenhum arquivo de áudio junto do app.
+  function tocarSom() {
+    if (!somLigado) return;
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const ganho = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = 880;
+      ganho.gain.setValueAtTime(0.08, ctx.currentTime);
+      ganho.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+      osc.connect(ganho);
+      ganho.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.35);
+    } catch (erro) { /* não crítico — só não toca o som */ }
+  }
+
+  // --- Destino de ficheiros recebidos -------------------------------------
+  // No Electron, o processo principal escolhe um nome seguro em Downloads.
+  // Na Web, os bytes são reunidos num Blob e descarregados pelo navegador.
+  function nomeSeguro(nomeOriginal) {
+    const limpo = String(nomeOriginal || '').replace(/[\\\\/:*?"<>|]/g, '_').replace(/^[. ]+|[. ]+$/g, '');
+    return limpo && limpo !== '.' && limpo !== '..' ? limpo : 'arquivo_sem_nome';
+  }
+
+  // --- Eventos do servidor de sinalização -------------------------------
+  // O servidor gratuito do Render "dorme" depois de um tempo sem uso e
+  // pode levar até 1 minuto para acordar na próxima vez. Sem esse aviso,
+  // a tela fica só em "Iniciando…" parada, parecendo travada — isso já
+  // confundiu a gente uma vez.
+  const avisoServidorDemorando = setTimeout(() => {
+    mostrarEstado('Ainda conectando ao servidor — se ele estava "dormindo", pode levar até 1 minuto…', 'espera');
+  }, 4000);
+
+  socket.on('connect', () => {
+    clearTimeout(avisoServidorDemorando);
+    mostrarEstado('Pronto. Digite um código de sala.', '');
+    anotar('Ligado ao servidor de sinalização.');
+  });
+
+  socket.on('connect_error', () => {
+    mostrarEstado('Não foi possível ligar ao servidor. Tente novamente em instantes.', 'erro');
+  });
+
+  socket.on('room-error', (mensagem) => {
+    mostrarEstado(mensagem || 'Código de sala inválido.', 'erro');
+    botaoConectar.disabled = false;
+    el('campoSala').disabled = false;
+  });
+
+  socket.on('signal-error', (mensagem) => {
+    anotar(mensagem || 'O servidor limitou mensagens de negociação.');
+  });
+
   socket.on('room-full', () => {
     // Ao religar, o servidor pode ainda não ter removido a ligação antiga.
     if (jaEntrou && tentativasSalaCheia < 12) {
@@ -2100,6 +2570,7 @@
     fecharConexao();
     conexaoPronta = criarConexao();
   });
+
   socket.on('user-connected', async () => {
     anotar('A outra pessoa entrou na sala.');
     await conexaoPronta;
@@ -2109,15 +2580,20 @@
       const oferta = await peerConnection.createOffer();
       await peerConnection.setLocalDescription(oferta);
       socket.emit('signal', { roomId, signal: { sdp: peerConnection.localDescription } });
-    } catch (erro) { anotar('Falha ao criar oferta: ' + erro.message); }
+    } catch (erro) {
+      anotar('Falha ao criar oferta: ' + erro.message);
+    }
   });
+
   socket.on('signal', async (sinal) => {
     await conexaoPronta;
     if (!peerConnection) return;
     try {
       if (sinal.sdp) {
         await peerConnection.setRemoteDescription(new RTCSessionDescription(sinal.sdp));
-        for (const c of candidatosPendentes) await peerConnection.addIceCandidate(new RTCIceCandidate(c));
+        for (const candidato of candidatosPendentes) {
+          await peerConnection.addIceCandidate(new RTCIceCandidate(candidato));
+        }
         candidatosPendentes = [];
         if (sinal.sdp.type === 'offer') {
           const resposta = await peerConnection.createAnswer();
@@ -2131,8 +2607,11 @@
           candidatosPendentes.push(sinal.candidate);
         }
       }
-    } catch (erro) { anotar('Erro ao processar sinal: ' + erro.message); }
+    } catch (erro) {
+      anotar('Erro ao processar sinal: ' + erro.message);
+    }
   });
+
   socket.on('user-disconnected', () => {
     anotar('A outra pessoa saiu.');
     mostrarEstado('A outra pessoa saiu da sala.', 'erro');
@@ -2144,7 +2623,45 @@
     conexaoPronta = criarConexao();
   });
 
-  // --- WebRTC ----------------------------------------------------------------
+  // Chamada quando a conexão cai no meio de uma transferência. Sem isso, um
+  // envio ficaria esperando para sempre por uma confirmação que nunca chega,
+  // e um recebimento ficaria com o arquivo aberto, parado em "recebendo…"
+  // pra sempre — os dois casos travados sem aviso nenhum.
+  function abortarTransferenciasEmAndamento(motivo, recuperavel) {
+    if (resolverAck) {
+      resolverAck.reject(new Error(motivo));
+      resolverAck = null;
+    }
+    if (resolverRetomada) {
+      resolverRetomada.reject(new Error(motivo));
+      resolverRetomada = null;
+    }
+    if (resolverOferta) {
+      resolverOferta.reject(new Error(motivo));
+      resolverOferta = null;
+      ofertaAtualId = null;
+    }
+    if (!recuperavel) fecharTelaAceitar();
+    if (recebendo) {
+      const alvo = recebendo;
+      if (recuperavel) {
+        // Não limpa nada — deixa o arquivo e a posição como estão. Se a
+        // outra pessoa reconectar e mandar este mesmo arquivo de novo,
+        // iniciarRecebimento() reconhece e retoma daqui em vez de
+        // recomeçar do zero.
+        atualizarCartao(alvo.cartao, 'conexão caiu — retoma sozinho ao reconectar', null, 'pausado');
+        anotar('Recebimento de ' + alvo.nome + ' pausado: ' + motivo + ' (vai retomar sozinho se a outra pessoa reconectar)');
+      } else {
+        recebendo = null;
+        atualizarCartao(alvo.cartao, 'falhou: ' + motivo, null, 'erro');
+        anotar('Recebimento de ' + alvo.nome + ' interrompido: ' + motivo);
+        if (alvo.fd !== null && desktop) desktop.fecharRecebimento(alvo.fd).catch(() => {});
+        talvezLimparBarraTarefas();
+      }
+    }
+  }
+
+  // --- WebRTC ------------------------------------------------------------
   async function criarConexao() {
     const geracao = geracaoConexao;
     await buscarCredenciaisTurn(); // credenciais novas: as antigas expiram
@@ -2154,7 +2671,12 @@
     canais = new Array(NUM_CANAIS).fill(null);
     canaisAbertos = 0;
 
-    peerConnection.onicecandidate = (e) => { if (e.candidate) socket.emit('signal', { roomId, signal: { candidate: e.candidate } }); };
+    peerConnection.onicecandidate = (evento) => {
+      if (evento.candidate) {
+        socket.emit('signal', { roomId, signal: { candidate: evento.candidate } });
+      }
+    };
+
     peerConnection.onconnectionstatechange = () => {
       anotar('Estado da conexão: ' + peerConnection.connectionState);
       const estado = peerConnection.connectionState;
@@ -2170,6 +2692,7 @@
         tentativasReligar = 0;
         if (canaisAbertos === NUM_CANAIS) mostrarEstado('Conexão direta estabelecida.', 'ok');
         identificarTipoDeConexao();
+        if (itemAguardandoReconexao) religar('havia um envio parado');
       }
     };
 
@@ -2188,34 +2711,60 @@
     }
   }
 
+  // Depois que a conexão fecha, pergunta ao navegador qual "par de rotas"
+  // venceu. Se qualquer um dos dois lados for do tipo "relay", os dados
+  // estão passando pelo servidor TURN — senão, é conexão direta.
   async function identificarTipoDeConexao() {
     try {
       const relatorios = await peerConnection.getStats();
       let par = null;
-      relatorios.forEach((r) => { if (r.type === 'candidate-pair' && r.state === 'succeeded' && r.nominated) par = r; });
+      relatorios.forEach((r) => {
+        if (r.type === 'candidate-pair' && r.state === 'succeeded' && r.nominated) par = r;
+      });
       if (!par) return;
+
       const local = relatorios.get(par.localCandidateId);
       const remoto = relatorios.get(par.remoteCandidateId);
       const usaRelay = (local && local.candidateType === 'relay') || (remoto && remoto.candidateType === 'relay');
+
       ultimoUsaRelay = usaRelay;
       tipoConexao.textContent = t(usaRelay ? 'relay_conn' : 'direct_conn');
       tipoConexao.className = usaRelay ? 'retransmitida' : 'direta';
+
       if (usaRelay) {
+        // O retransmissor gratuito é compartilhado e mais lento — manda
+        // menos dado de cada vez, em vez de tentar na velocidade pensada
+        // para conexão direta. O prazo de confirmação (calcularPrazoAck)
+        // já lê esta mesma flag para ficar mais tolerante também.
         usandoRelay = true;
         LIMITE_BUFFER = 1 * 1024 * 1024;
         PRAZO_BUFFER = 60000;
-        anotar('Via retransmissor — ajustando o ritmo de envio para ser mais tolerante.');
       } else {
         usandoRelay = false;
         LIMITE_BUFFER = 4 * 1024 * 1024;
         PRAZO_BUFFER = 60000;
       }
-    } catch (erro) { /* não crítico */ }
+
+      anotar(usaRelay
+        ? 'Conexão via servidor de retransmissão (TURN) — a rede não permitiu o caminho direto. Ajustando o ritmo de envio para ser mais tolerante.'
+        : 'Conexão direta estabelecida, sem passar por nenhum servidor intermediário.');
+    } catch (erro) {
+      // Não crítico — só não mostra o selo, mas a transferência continua normal.
+    }
   }
+
+  // --- Recepção: grava em disco aos poucos, nunca acumula tudo na RAM -----
+  // Como os pedaços chegam por até 4 canais ao mesmo tempo, cada um escreve
+  // na posição certa do arquivo (não é mais só "ir colando no final").
+  let recebendo = null;
+  let resolverAck = null; // { resolve, reject } — usado pelo remetente para esperar confirmação de gravação
+  let resolverRetomada = null; // { resolve, reject } — usado pelo remetente para esperar a posição de retomada
+  let itemAguardandoReconexao = null; // item que estava enviando quando a conexão caiu, pronto pra retomar sozinho
 
   function prepararCanal(canal, indice) {
     canal.binaryType = 'arraybuffer';
     canal.bufferedAmountLowThreshold = 256 * 1024;
+
     canal.onopen = () => {
       canaisAbertos++;
       anotar(`Canal ${indice + 1}/${NUM_CANAIS} aberto.`);
@@ -2232,11 +2781,25 @@
         mostrarEstado('Ligado! Já pode enviar e receber ficheiros.', 'ok');
         atualizarBadgeSala();
         if (telaAtual !== 'principal') irParaTela('principal');
+        retomarTransferenciaSeHouver();
       }
     };
+
     canal.onclose = () => anotar(`Canal ${indice + 1} fechado.`);
-    canal.onerror = (e) => anotar('Erro no canal: ' + (e.error ? e.error.message : ''));
+    canal.onerror = (evento) => anotar('Erro no canal: ' + (evento.error ? evento.error.message : ''));
     canal.onmessage = (evento) => processarMensagem(indice, evento.data);
+  }
+
+  // Chamada toda vez que os 4 canais reabrem depois de uma reconexão. Se
+  // havia um envio pausado por queda de conexão, tenta retomar; senão, não
+  // faz nada (é o caminho normal, sem nenhuma transferência pendente).
+  function retomarTransferenciaSeHouver() {
+    if (!itemAguardandoReconexao) return;
+    const item = itemAguardandoReconexao;
+    itemAguardandoReconexao = null;
+    if (item.cancelar.pedido) return; // cancelaram enquanto esperava reconectar
+    filaEnvio.unshift(item);
+    processarFila();
   }
 
   function processarMensagem(indice, dado) {
@@ -2263,16 +2826,21 @@
       if (aviso.tipo === 'recusar' && resolverOferta && (!aviso.id || aviso.id === ofertaAtualId)) {
         const r = resolverOferta; resolverOferta = null; ofertaAtualId = null; r.resolve(false);
       }
-      if (aviso.tipo === 'inicio') iniciarRecebimento(aviso);
+      if (aviso.tipo === 'inicio') iniciarRecebimento(aviso).catch((erro) => anotar('Não foi possível iniciar a recepção: ' + erro.message));
       if (aviso.tipo === 'ack' && resolverAck) { resolverAck.resolve(aviso); resolverAck = null; }
       if (aviso.tipo === 'retomar-de' && resolverRetomada) { resolverRetomada.resolve(aviso.posicoes); resolverRetomada = null; }
       if (aviso.tipo === 'cancelar') cancelarRecebimentoAtual();
       if (aviso.tipo === 'texto') receberTextoRapido(aviso.valor);
+      // 'fim' é só um aviso informativo — a finalização real acontece
+      // quando todos os bytes esperados já foram gravados em disco.
     } else {
       receberPedacoBinario(indice, dado);
     }
   }
 
+  // A outra pessoa cancelou o envio no meio do caminho. Fecha e apaga o
+  // pedaço que já tinha sido salvo — um arquivo pela metade, sem avisar,
+  // seria pior do que não ter nada.
   function mostrarTelaAceitar(aviso) {
     ofertaPendenteRecebimento = {
       id: aviso.id || String(Date.now()),
@@ -2288,12 +2856,9 @@
     el('aceitarNomeArquivo').textContent = ofertaPendenteRecebimento.nome;
     el('aceitarMetaArquivo').textContent = `${formatar(ofertaPendenteRecebimento.tamanho)} · ${t('from_label')} ${ofertaPendenteRecebimento.de}`;
     el('statusAceitar').textContent = '● ' + t('status_connected');
-    const avisoGrande = el('aceitarAvisoGrande');
-    if (avisoGrande) {
-      avisoGrande.style.display = ofertaPendenteRecebimento.tamanho > 200 * 1024 * 1024 ? 'block' : 'none';
-    }
     el('telaAceitar').classList.add('ativa');
     notificar('Receber este arquivo?', `${ofertaPendenteRecebimento.nome} (${formatar(ofertaPendenteRecebimento.tamanho)})`);
+    tocarSom();
   }
 
   function fecharTelaAceitar() {
@@ -2319,17 +2884,15 @@
     if (!recebendo) return;
     const alvo = recebendo;
     recebendo = null;
-    atualizarWakeLock();
     atualizarCartao(alvo.cartao, 'cancelado pela outra pessoa', null, 'erro');
     anotar('A outra pessoa cancelou o envio de ' + alvo.nome + '.');
+    if (alvo.fd && desktop) {
+      desktop.apagarRecebimento(alvo.fd).catch(() => {});
+    }
+    talvezLimparBarraTarefas();
   }
 
-  // --- Recepção: acumula em memória (sem acesso a disco no navegador) e,
-  // ao terminar, monta um Blob e aciona o download normal do navegador.
-  function iniciarRecebimento(aviso) {
-    // Pode ser a continuação de um recebimento que ficou pela metade. Só
-    // retoma se o remetente avisou que isto é uma retomada E é o mesmo
-    // arquivo (nome + tamanho + hash). Um envio novo recomeça limpo.
+  async function iniciarRecebimento(aviso) {
     if (
       recebendo &&
       recebendo.totalRecebido < recebendo.tamanho &&
@@ -2338,165 +2901,236 @@
       recebendo.hashEsperado === (aviso.hash || null) &&
       aviso.retomando === true
     ) {
-      const pct = Math.round((recebendo.totalRecebido / recebendo.tamanho) * 100);
-      anotar('Retomando recebimento de ' + aviso.nome + ' de onde parou (' + pct + '% já estava aqui).');
-      recebendo.inicioRecebimento = Date.now();
-      recebendo.jaRecebidosAntes = recebendo.totalRecebido;
-      atualizarWakeLock();
-      atualizarCartao(recebendo.cartao, 'recebendo…', pct);
+      anotar('Retomando recebimento de ' + aviso.nome + ' de onde parou (' + Math.round((recebendo.totalRecebido / Math.max(1, recebendo.tamanho)) * 100) + '% já estava salvo).');
+      atualizarCartao(recebendo.cartao, 'recebendo…', Math.round((recebendo.totalRecebido / Math.max(1, recebendo.tamanho)) * 100));
       if (canais[0] && canais[0].readyState === 'open') {
         canais[0].send(JSON.stringify({ tipo: 'retomar-de', posicoes: recebendo.posicoes }));
       }
       return;
     }
-    if (recebendo && recebendo.totalRecebido < recebendo.tamanho) {
-      atualizarCartao(recebendo.cartao, 'interrompido — substituído por um novo envio', null, 'erro');
-      anotar('Recebimento anterior de ' + recebendo.nome + ' descartado (começou um novo envio).');
-    }
 
     recebimentoVazio.style.display = 'none';
-    const cartao = criarCartaoArquivo(aviso.nome, aviso.tamanho);
+    const nome = nomeSeguro(aviso.nome);
+    const cartao = criarCartaoArquivo(nome, aviso.tamanho);
     listaRecebimento.prepend(cartao.elemento);
     atualizarCartao(cartao, 'recebendo…', 0);
 
     const partes = calcularPartes(aviso.tamanho, aviso.partes || NUM_CANAIS);
-    recebendo = {
+    const novoRecebimento = {
+      fd: null,
       cartao,
-      nome: aviso.nome,
+      nome,
       tamanho: aviso.tamanho,
+      caminho: '',
       hashEsperado: aviso.hash || null,
-      dados: new Uint8Array(aviso.tamanho),
-      posicoes: partes.map(p => p.inicio),
+      posicoes: partes.map((p) => p.inicio),
+      filaAntesDoFd: partes.map(() => []),
+      blocosWeb: [],
       totalRecebido: 0,
+      pendentes: 0,
       inicioRecebimento: Date.now(),
-      jaRecebidosAntes: 0,
       mostrarProgresso: progressoComLimite()
     };
-    atualizarWakeLock();
-    anotar('Recebendo: ' + aviso.nome);
-  }
+    recebendo = novoRecebimento;
 
-  async function calcularHashBytes(bytes) {
-    const hashBuffer = await crypto.subtle.digest('SHA-256', bytes);
-    return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+    try {
+      if (desktop) {
+        const destino = await desktop.iniciarRecebimento(nome, aviso.tamanho);
+        if (recebendo !== novoRecebimento) {
+          await desktop.apagarRecebimento(destino.id).catch(() => {});
+          return;
+        }
+        novoRecebimento.fd = destino.id;
+        novoRecebimento.caminho = destino.path || '';
+        novoRecebimento.nome = destino.name || nome;
+        const nomeNoCartao = novoRecebimento.cartao.elemento.querySelector('.item-nome-texto');
+        if (nomeNoCartao) nomeNoCartao.textContent = novoRecebimento.nome;
+      }
+      const pendentesAntesDoFd = novoRecebimento.filaAntesDoFd;
+      novoRecebimento.filaAntesDoFd = null;
+      pendentesAntesDoFd.forEach((fila, idx) => fila.forEach((buf) => escreverPedaco(idx, buf)));
+      tentarFinalizarRecebimento(novoRecebimento);
+      anotar('Recebendo: ' + novoRecebimento.nome);
+    } catch (erro) {
+      if (recebendo === novoRecebimento) recebendo = null;
+      atualizarCartao(cartao, 'falha ao criar ficheiro: ' + erro.message, null, 'erro');
+      anotar('Não foi possível criar o ficheiro recebido: ' + erro.message);
+    }
   }
 
   function receberPedacoBinario(indice, dado) {
     if (!recebendo) return;
-    const alvo = recebendo;
-    const bytes = new Uint8Array(dado);
-    alvo.dados.set(bytes, alvo.posicoes[indice]);
-    alvo.posicoes[indice] += bytes.length;
-    alvo.totalRecebido += bytes.length;
-
-    const pct = Math.round((alvo.totalRecebido / alvo.tamanho) * 100);
-    const segR = (Date.now() - (alvo.inicioRecebimento || Date.now())) / 1000;
-    const bytesPS = segR > 0.5 ? (alvo.totalRecebido - (alvo.jaRecebidosAntes || 0)) / segR : 0;
-    const velR = bytesPS > 0 ? formatarVelocidade(bytesPS) : '';
-    const etaR = bytesPS > 0 ? formatarEta(Math.max(0, alvo.tamanho - alvo.totalRecebido) / bytesPS) : '';
-    const extraR = [velR, etaR].filter(Boolean).join(' · ');
-    alvo.mostrarProgresso(alvo.cartao, 'recebendo', pct, extraR);
-
-    if (alvo.totalRecebido >= alvo.tamanho) {
-      recebendo = null;
-      atualizarWakeLock();
-      finalizarRecebimento(alvo);
+    const buffer = dado instanceof ArrayBuffer ? dado : dado.buffer.slice(dado.byteOffset, dado.byteOffset + dado.byteLength);
+    if (recebendo.filaAntesDoFd) {
+      recebendo.filaAntesDoFd[indice].push(buffer);
+      return;
     }
+    escreverPedaco(indice, buffer);
   }
 
-  // Só depois de confirmar (ou não conseguir verificar) a integridade é que
-  // aciona o download — mesmo assim, salva o arquivo de qualquer forma (só
-  // avisa claramente se ele pode estar corrompido, em vez de escondê-lo).
-  async function finalizarRecebimento(alvo) {
-    let integro = null;
-    if (alvo.hashEsperado) {
-      atualizarCartao(alvo.cartao, 'verificando integridade…', 100);
+  function escreverPedaco(indice, buffer) {
+    const alvo = recebendo;
+    if (!alvo) return;
+    const posicao = alvo.posicoes[indice];
+    alvo.posicoes[indice] += buffer.byteLength;
+    alvo.totalRecebido += buffer.byteLength;
+    alvo.pendentes++;
+
+    const gravar = desktop
+      ? desktop.escreverPedaco(alvo.fd, buffer, posicao)
+      : Promise.resolve().then(() => { alvo.blocosWeb.push({ posicao, dados: buffer }); });
+    gravar.then(() => {
+      alvo.pendentes--;
+      tentarFinalizarRecebimento(alvo);
+    }).catch((erro) => {
+      alvo.pendentes--;
+      anotar('Erro ao gravar no destino: ' + erro.message);
+      abortarTransferenciasEmAndamento('erro ao gravar ficheiro: ' + erro.message);
+    });
+
+    const pct = alvo.tamanho ? Math.round((alvo.totalRecebido / alvo.tamanho) * 100) : 100;
+    const segundosCorridos = (Date.now() - (alvo.inicioRecebimento || Date.now())) / 1000;
+    const bytesPS = segundosCorridos > 0.5 ? (alvo.totalRecebido - (alvo.jaRecebidosAntes || 0)) / segundosCorridos : 0;
+    const velocidade = bytesPS > 0 ? formatarVelocidade(bytesPS) : '';
+    const eta = bytesPS > 0 ? formatarEta(Math.max(0, alvo.tamanho - alvo.totalRecebido) / bytesPS) : '';
+    alvo.mostrarProgresso(alvo.cartao, 'recebendo', pct, [velocidade, eta].filter(Boolean).join(' · '));
+    atualizarBarraTarefas(alvo.tamanho ? alvo.totalRecebido / alvo.tamanho : 1);
+  }
+
+  function tentarFinalizarRecebimento(alvo) {
+    if (alvo.totalRecebido < alvo.tamanho || alvo.pendentes > 0) return;
+    if (recebendo === alvo) recebendo = null;
+    const concluir = async () => {
       try {
-        const hashReal = await calcularHashBytes(alvo.dados);
-        integro = hashReal === alvo.hashEsperado;
+        if (desktop && alvo.fd) await desktop.fecharRecebimento(alvo.fd);
+        if (!alvo.hashEsperado) {
+          finalizarRecebimento(alvo, null);
+          return;
+        }
+        atualizarCartao(alvo.cartao, 'verificando integridade…', 100);
+        let hashReal = null;
+        if (desktop && alvo.caminho) {
+          hashReal = await desktop.calcularHashArquivo(alvo.caminho);
+        } else if (alvo.tamanho <= 128 * 1024 * 1024) {
+          const ordenados = alvo.blocosWeb.slice().sort((a, b) => a.posicao - b.posicao);
+          const blob = new Blob(ordenados.map((b) => b.dados));
+          const digest = await crypto.subtle.digest('SHA-256', await blob.arrayBuffer());
+          hashReal = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+        }
+        finalizarRecebimento(alvo, hashReal ? hashReal === alvo.hashEsperado : null);
       } catch (erro) {
         anotar('Não foi possível verificar a integridade de ' + alvo.nome + ': ' + erro.message);
+        finalizarRecebimento(alvo, null);
       }
-    }
-
-    const blob = new Blob([alvo.dados]);
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = alvo.nome;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 30000);
-
-    if (integro === false) {
-      atualizarCartao(alvo.cartao, 'corrompido — peça para reenviar', null, 'erro');
-      anotar('ALERTA: ' + alvo.nome + ' não passou na verificação de integridade.');
-    } else {
-      atualizarCartao(alvo.cartao, integro === true ? 'recebido ✓ íntegro' : 'recebido', 100, 'ok');
-      anotar(`Arquivo recebido: ${alvo.nome} (${formatarDuracaoEVelocidade(alvo.tamanho, Date.now() - (alvo.inicioRecebimento || Date.now()))})${integro === true ? ' — integridade confirmada' : ''}`);
-      notificar('Arquivo recebido', alvo.nome);
-    }
-
-    if (canais[0] && canais[0].readyState === 'open') {
-      canais[0].send(JSON.stringify({ tipo: 'ack', integro: integro !== false }));
-    }
+    };
+    concluir();
   }
 
-  // --- Envio -----------------------------------------------------------------
+  function finalizarRecebimento(alvo, integro) {
+    if (integro === false) {
+      atualizarCartao(alvo.cartao, 'corrompido — peça para reenviar', null, 'erro');
+      anotar(`ALERTA: ${alvo.nome} não passou na verificação de integridade. O arquivo salvo pode estar corrompido.`);
+    } else {
+      atualizarCartao(alvo.cartao, integro === true ? 'salvo ✓ íntegro' : 'ficheiro recebido', 100, 'ok');
+      if (!desktop) {
+        const ordenados = alvo.blocosWeb.slice().sort((a, b) => a.posicao - b.posicao);
+        const blob = new Blob(ordenados.map((b) => b.dados), { type: 'application/octet-stream' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = alvo.nome;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+      }
+      anotar(`Arquivo recebido: ${alvo.nome} (${formatarDuracaoEVelocidade(alvo.tamanho, Date.now() - (alvo.inicioRecebimento || Date.now()))})${integro === true ? ' — integridade confirmada' : ''}`);
+      notificar('Arquivo recebido', `${alvo.nome} foi salvo em Downloads.`);
+      tocarSom();
+      if (desktop && alvo.caminho && !alvo.cartao.elemento.querySelector('.btn-abrir-pasta-cartao')) {
+        const btnPasta = document.createElement('button');
+        btnPasta.type = 'button';
+        btnPasta.className = 'mini btn-abrir-pasta-cartao';
+        btnPasta.innerHTML = `<span class="svg-ico">${ICONES_SVG.folder}</span><span>${escapar(t('open_folder'))}</span>`;
+        btnPasta.addEventListener('click', () => {
+          if (desktop && alvo.caminho) desktop.mostrarNoExplorador(alvo.caminho).catch((erro) => anotar(erro.message));
+          else anotar('O navegador guarda o ficheiro na pasta de transferências configurada no próprio navegador.');
+        });
+        alvo.cartao.elemento.appendChild(btnPasta);
+      }
+      registrarNoHistorico({
+        direcao: 'recebido',
+        nome: alvo.nome,
+        tamanho: alvo.tamanho,
+        caminho: alvo.caminho || ''
+      });
+    }
+    // Avisa quem enviou que pode seguir para o próximo arquivo da fila —
+    // e também se este passou ou não na verificação, para ele saber se
+    // precisa reenviar.
+    if (canais[0] && canais[0].readyState === 'open') {
+      canais[0].send(JSON.stringify({ tipo: 'ack', integro: integro === true ? true : (integro === false ? false : null) }));
+    }
+    talvezLimparBarraTarefas();
+  }
+
+  // --- Envio: fila de arquivos, um de cada vez, também streaming ----------
   let filaEnvio = [];
   let enviandoAgora = false;
 
-  function esperarBufferLiberar(canal) {
-    return new Promise((resolve, reject) => {
-      if (canal.readyState !== 'open') return reject(new Error('o canal fechou'));
-      if (canal.bufferedAmount <= canal.bufferedAmountLowThreshold) return resolve();
-      // Só desiste se a fila ficar PRAZO_BUFFER sem diminuir nada.
-      // Rede lenta, mas a andar, já não conta como falha.
-      let anterior = canal.bufferedAmount;
-      let ultimoAvanco = Date.now();
-      const acabar = (erro) => {
-        clearInterval(vigia);
-        canal.removeEventListener('bufferedamountlow', ouvir);
-        canal.removeEventListener('close', fechou);
-        if (erro) reject(erro); else resolve();
-      };
-      const ouvir = () => acabar();
-      const fechou = () => acabar(new Error('o canal fechou'));
-      const vigia = setInterval(() => {
-        if (canal.bufferedAmount < anterior) { anterior = canal.bufferedAmount; ultimoAvanco = Date.now(); }
-        else if (Date.now() - ultimoAvanco > PRAZO_BUFFER) acabar(new Error('conexão parece ter caído (sem resposta do canal)'));
-      }, 500);
-      canal.addEventListener('bufferedamountlow', ouvir);
-      canal.addEventListener('close', fechou);
-    });
-  }
-  async function enviarComRetentativa(canal, pedaco) {
-    for (let t = 0; t < 5; t++) {
-      try { canal.send(pedaco); return; }
-      catch (erro) { if (t === 4) throw erro; await esperarBufferLiberar(canal); }
-    }
-  }
-  async function enviarParte(arquivo, parte, canal, aoEnviarBytes, cancelar, pausar, posicaoInicial, grupo) {
-    let posicao = (posicaoInicial != null) ? posicaoInicial : parte.inicio;
-    while (posicao < parte.fim) {
-      if (grupo && grupo.falhou) throw new Error('envio interrompido');
-      if (cancelar && cancelar.pedido) throw new Error('cancelado pelo usuário');
-      if (pausar) await pausar.aguardar();
-      if (cancelar && cancelar.pedido) throw new Error('cancelado pelo usuário');
-      if (canal.bufferedAmount > LIMITE_BUFFER) await esperarBufferLiberar(canal);
-      const fim = Math.min(posicao + TAMANHO_BLOCO, parte.fim);
-      const pedaco = await arquivo.slice(posicao, fim).arrayBuffer();
-      if (grupo && grupo.falhou) throw new Error('envio interrompido');
-      await enviarComRetentativa(canal, pedaco);
-      posicao += pedaco.byteLength;
-      aoEnviarBytes(pedaco.byteLength);
-    }
+  // --- Resumo geral da fila de envio --------------------------------------
+  // "Leva" = o lote de arquivos que você soltou de uma vez (ou foi
+  // acumulando) até a fila esvaziar de novo. Dá uma visão do todo, além do
+  // card individual de cada arquivo.
+  let totalNaLeva = 0;
+  let concluidosNaLeva = 0;
+  let sucessosNaLeva = 0;
+  let bytesNaLeva = 0;
+  let inicioLeva = 0;
+  let ultimaLevaResumo = null;
+  const resumoFilaEl = el('resumoFila');
+
+  function renderizarResumoLeva() {
+    const box = el('resumoLeva');
+    const txt = el('resumoLevaTexto');
+    if (!box || !txt || !ultimaLevaResumo) return;
+    const tempo = formatarTempoCurto(ultimaLevaResumo.ms);
+    txt.textContent = ultimaLevaResumo.n === 1
+      ? t('batch_done_one', { size: formatar(ultimaLevaResumo.bytes), time: tempo })
+      : t('batch_done_many', { n: ultimaLevaResumo.n, size: formatar(ultimaLevaResumo.bytes), time: tempo });
+    box.classList.add('visivel');
   }
 
-  // Controle de pausa: compartilhado entre o botão na tela e o laço que
-  // está enviando os bytes. Pausar não é um erro — é só "esperar aqui"
-  // até alguém clicar em Retomar.
+  function atualizarResumoFila() {
+    if (totalNaLeva === 0 || concluidosNaLeva >= totalNaLeva) {
+      if (totalNaLeva > 0 && sucessosNaLeva > 0) {
+        ultimaLevaResumo = { n: sucessosNaLeva, bytes: bytesNaLeva, ms: Date.now() - (inicioLeva || Date.now()) };
+        renderizarResumoLeva();
+      }
+      resumoFilaEl.textContent = '';
+      totalNaLeva = 0;
+      concluidosNaLeva = 0;
+      sucessosNaLeva = 0;
+      bytesNaLeva = 0;
+      inicioLeva = 0;
+      return;
+    }
+    const emAndamento = Math.min(concluidosNaLeva + 1, totalNaLeva);
+    resumoFilaEl.textContent = t('queue_summary', { i: emAndamento, n: totalNaLeva });
+  }
+
+  function marcarConcluidoNaLeva(bytesSucesso) {
+    concluidosNaLeva++;
+    if (bytesSucesso !== undefined && bytesSucesso !== null) {
+      sucessosNaLeva++;
+      bytesNaLeva += bytesSucesso;
+    }
+    atualizarResumoFila();
+  }
+
+  // Controle de pausa: um objeto por arquivo, compartilhado entre o botão
+  // na tela e o laço que está enviando os bytes. Pausar não é um erro (ao
+  // contrário de cancelar) — é só "esperar aqui" até alguém destravar.
   function criarControlePausa() {
     let resolver = null;
     let promessaEspera = null;
@@ -2515,131 +3149,65 @@
     };
   }
 
-  // Sobe ou desce um item na fila (direcao: -1 sobe, +1 desce). Só troca
-  // com o vizinho imediato — clique repetido move mais casas.
-  function moverNaFila(item, direcao) {
-    const indice = filaEnvio.indexOf(item);
-    if (indice === -1) return;
-    const novoIndice = indice + direcao;
-    if (novoIndice < 0 || novoIndice >= filaEnvio.length) return;
-
-    const outro = filaEnvio[novoIndice];
-    filaEnvio[indice] = outro;
-    filaEnvio[novoIndice] = item;
-
-    const elItem = item.cartao.elemento;
-    const elOutro = outro.cartao.elemento;
-    if (direcao < 0) {
-      listaEnvio.insertBefore(elItem, elOutro);
-    } else {
-      listaEnvio.insertBefore(elOutro, elItem);
-    }
-  }
-
-  function criarBotoesMover(item) {
-    const contentor = document.createElement('div');
-    contentor.className = 'botoes-mover';
-    const cima = document.createElement('button');
-    cima.className = 'botao-mover';
-    cima.type = 'button';
-    cima.textContent = '▲';
-    cima.title = 'Mover para cima na fila';
-    cima.addEventListener('click', () => moverNaFila(item, -1));
-    const baixo = document.createElement('button');
-    baixo.className = 'botao-mover';
-    baixo.type = 'button';
-    baixo.textContent = '▼';
-    baixo.title = 'Mover para baixo na fila';
-    baixo.addEventListener('click', () => moverNaFila(item, 1));
-    contentor.appendChild(cima);
-    contentor.appendChild(baixo);
-    return contentor;
-  }
-
-  // Tira os botões de mover de um cartão que não está mais esperando na
-  // fila (já está enviando, terminou, falhou ou foi cancelado).
-  function desativarMover(cartao) {
-    const b = cartao.elemento.querySelector('.botoes-mover');
-    if (b) b.remove();
-  }
-
-  // --- Resumo geral da fila de envio --------------------------------------
-  let totalNaLeva = 0;
-  let concluidosNaLeva = 0;
-  let sucessosNaLeva = 0;
-  let bytesNaLeva = 0;
-  let inicioLeva = 0;
-  let ultimaLevaResumo = null;
-  function renderizarResumoLeva() {
-    const box = el('resumoLeva');
-    const txt = el('resumoLevaTexto');
-    if (!box || !txt || !ultimaLevaResumo) return;
-    const tempo = formatarTempoCurto(ultimaLevaResumo.ms);
-    txt.textContent = ultimaLevaResumo.n === 1
-      ? t('batch_done_one', { size: formatar(ultimaLevaResumo.bytes), time: tempo })
-      : t('batch_done_many', { n: ultimaLevaResumo.n, size: formatar(ultimaLevaResumo.bytes), time: tempo });
-    box.classList.add('visivel');
-  }
-  function atualizarResumoFila() {
-    const resumoFilaEl = el('resumoFila');
-    if (!resumoFilaEl) return;
-    if (totalNaLeva === 0 || concluidosNaLeva >= totalNaLeva) {
-      if (totalNaLeva > 0 && sucessosNaLeva > 0) {
-        ultimaLevaResumo = { n: sucessosNaLeva, bytes: bytesNaLeva, ms: Date.now() - (inicioLeva || Date.now()) };
-        renderizarResumoLeva();
-      }
-      resumoFilaEl.textContent = '';
-      totalNaLeva = 0;
-      concluidosNaLeva = 0;
-      sucessosNaLeva = 0;
-      bytesNaLeva = 0;
-      inicioLeva = 0;
-      return;
-    }
-    resumoFilaEl.textContent = t('queue_summary', { i: Math.min(concluidosNaLeva + 1, totalNaLeva), n: totalNaLeva });
-  }
-  function marcarConcluidoNaLeva(bytesSucesso) {
-    concluidosNaLeva++;
-    if (bytesSucesso !== undefined && bytesSucesso !== null) {
-      sucessosNaLeva++;
-      bytesNaLeva += bytesSucesso;
-    }
-    atualizarResumoFila();
-  }
-
-  // Monta os controles (mover, cancelar, pausar) de um item da fila.
-  // Compartilhada entre "arquivo novo" e "tentar novamente".
+  // Monta a alça de arraste, o botão Cancelar e o botão Pausar/Retomar de
+  // um item da fila. Compartilhada entre "adicionar arquivo novo" e "tentar
+  // novamente" — assim as duas situações sempre ganham os mesmos controles,
+  // sem risco de uma ficar pra trás quando eu mexer numa só.
   function montarControlesDeItem(item) {
     const { cartao, cancelar, pausar } = item;
-    cartao.elemento.querySelector('.item-cabecalho').prepend(criarBotoesMover(item));
+    cartao.elemento._itemFila = item;
+
+    const alca = document.createElement('span');
+    alca.className = 'alca-arraste';
+    alca.textContent = '⠿';
+    alca.title = 'Arraste para reordenar';
+    cartao.elemento.querySelector('.item-cabecalho').prepend(alca);
+    cartao.elemento.draggable = true;
+    cartao.elemento.classList.add('arrastavel');
 
     const botaoCancelar = document.createElement('button');
-    botaoCancelar.className = 'secundario btn-cancelar';
+    botaoCancelar.className = 'mini btn-cancelar';
     botaoCancelar.textContent = t('btn_cancel');
     botaoCancelar.style.marginTop = '8px';
 
     const botaoPausar = document.createElement('button');
-    botaoPausar.className = 'secundario btn-pausar';
+    botaoPausar.className = 'mini btn-pausar';
     definirEstadoBotaoPausa(botaoPausar, false);
     botaoPausar.style.marginTop = '8px';
     botaoPausar.style.marginLeft = '6px';
-    botaoPausar.disabled = true;
+    botaoPausar.disabled = true; // só liga quando processarFila() pegar este item
 
     botaoCancelar.addEventListener('click', () => {
       cancelar.pedido = true;
       const posicaoNaFila = filaEnvio.indexOf(item);
-      if (posicaoNaFila !== -1) {
+      if (item === itemAguardandoReconexao) {
+        // Não há nenhum laço rodando agora pra perceber o cancelar.pedido
+        // sozinho — o item só está "estacionado", esperando reconectar.
+        // Então cancela na hora, aqui mesmo.
+        itemAguardandoReconexao = null;
+        atualizarCartao(cartao, 'cancelado', null, 'erro');
+        botaoCancelar.remove();
+        botaoPausar.remove();
+        marcarConcluidoNaLeva();
+        if (canais[0] && canais[0].readyState === 'open') {
+          canais[0].send(JSON.stringify({ tipo: 'cancelar' }));
+        }
+      } else if (posicaoNaFila !== -1) {
+        // ainda nem começou a enviar — só tira da fila, sem precisar
+        // esperar o laço de envio perceber nada.
         filaEnvio.splice(posicaoNaFila, 1);
         atualizarCartao(cartao, 'cancelado', null, 'erro');
         botaoCancelar.remove();
         botaoPausar.remove();
-        desativarMover(cartao);
+        desativarArraste(cartao);
         marcarConcluidoNaLeva();
       } else {
+        // já está enviando: o pedido é percebido pelo enviarParte()
+        // a cada pedaço, então o cancelamento acontece em instantes.
         botaoCancelar.textContent = t('btn_cancelling');
         botaoCancelar.disabled = true;
         botaoPausar.disabled = true;
-        if (pausar.pausado) pausar.retomar();
+        if (pausar.pausado) pausar.retomar(); // não deixa cancelamento preso esperando um "retomar" que não vem mais
         if (resolverOferta) {
           const r = resolverOferta;
           const idCancelado = ofertaAtualId;
@@ -2672,6 +3240,7 @@
   function adicionarArquivosNaFila(arquivos) {
     if (!arquivos || arquivos.length === 0) return;
     envioVazio.style.display = 'none';
+
     for (const arquivo of arquivos) {
       const cartao = criarCartaoArquivo(arquivo.name, arquivo.size);
       const cancelar = { pedido: false };
@@ -2679,9 +3248,6 @@
       const item = { arquivo, cartao, cancelar, pausar };
 
       montarControlesDeItem(item);
-
-      // Topo da lista = próximo a ser enviado (uma fila de verdade); por
-      // isso os novos entram no final, não no topo.
       listaEnvio.appendChild(cartao.elemento);
       atualizarCartao(cartao, 'na fila…', 0);
       filaEnvio.push(item);
@@ -2696,50 +3262,180 @@
     processarFila();
   }
 
-  function adicionarBotaoTentarNovamente(cartao, arquivo, podeRetomar, hashCalculado) {
-    if (cartao.elemento.querySelector('.btn-retry')) return;
-    const b = document.createElement('button');
-    b.className = 'secundario btn-retry';
-    b.textContent = t('btn_retry');
-    b.style.marginTop = '8px';
-    b.style.fontSize = '12.5px';
-    b.addEventListener('click', () => {
-      b.remove();
+  // Tira a alça e a possibilidade de arrastar de um cartão que não está
+  // mais esperando na fila (já está enviando, terminou, falhou ou foi
+  // cancelado) — evita reordenar algo que já não faz mais sentido mover.
+  function desativarArraste(cartao) {
+    cartao.elemento.draggable = false;
+    cartao.elemento.classList.remove('arrastavel');
+    const alca = cartao.elemento.querySelector('.alca-arraste');
+    if (alca) alca.remove();
+  }
+
+  // --- Arrastar para reordenar a fila de envio -----------------------------
+  // Usa a API nativa de drag-and-drop do navegador (sem biblioteca externa).
+  // Ao soltar, a ordem visual dos cartões é lida de volta e aplicada ao
+  // array filaEnvio — é a ordem visual que manda a partir daí.
+  let itemSendoArrastado = null;
+
+  listaEnvio.addEventListener('dragstart', (e) => {
+    const cartaoEl = e.target.closest('.item-arquivo');
+    if (!cartaoEl || cartaoEl.draggable !== true) return;
+    itemSendoArrastado = cartaoEl;
+    cartaoEl.classList.add('arrastando');
+    e.dataTransfer.effectAllowed = 'move';
+  });
+
+  listaEnvio.addEventListener('dragend', () => {
+    if (itemSendoArrastado) itemSendoArrastado.classList.remove('arrastando');
+    itemSendoArrastado = null;
+  });
+
+  listaEnvio.addEventListener('dragover', (e) => {
+    if (!itemSendoArrastado) return;
+    e.preventDefault(); // necessário para o navegador permitir soltar aqui
+    const alvo = e.target.closest('.item-arquivo');
+    if (!alvo || alvo === itemSendoArrastado || alvo.draggable !== true) return;
+    const retangulo = alvo.getBoundingClientRect();
+    const metadeDeBaixo = (e.clientY - retangulo.top) > retangulo.height / 2;
+    listaEnvio.insertBefore(itemSendoArrastado, metadeDeBaixo ? alvo.nextSibling : alvo);
+  });
+
+  listaEnvio.addEventListener('drop', (e) => {
+    e.preventDefault();
+    sincronizarOrdemFilaComATela();
+  });
+
+  function sincronizarOrdemFilaComATela() {
+    const novaOrdem = [];
+    listaEnvio.querySelectorAll('.item-arquivo').forEach((elCartao) => {
+      const item = elCartao._itemFila;
+      if (item && filaEnvio.includes(item)) novaOrdem.push(item);
+    });
+    filaEnvio = novaOrdem;
+  }
+
+
+  // de tentar de novo sem precisar arrastar o arquivo outra vez. O arquivo
+  // (objeto File) continua válido em memória, então só recoloca na fila.
+  function adicionarBotaoTentarNovamente(cartao, arquivo) {
+    if (cartao.elemento.querySelector('.btn-tentar-novamente')) return;
+    const botao = document.createElement('button');
+    botao.className = 'mini btn-tentar-novamente';
+    botao.textContent = t('btn_retry');
+    botao.style.marginTop = '8px';
+    botao.addEventListener('click', () => {
+      botao.remove();
       cartao.elemento.classList.remove('falhou');
       atualizarCartao(cartao, 'na fila…', 0);
 
+      // Reconstrói o item do zero — os controles originais (cancelar,
+      // pausar, arraste) já tinham sido removidos quando o envio falhou.
       const cancelar = { pedido: false };
       const pausar = criarControlePausa();
-      const item = { arquivo, cartao, cancelar, pausar, retomando: !!podeRetomar, hashCalculado: hashCalculado || null };
-      montarControlesDeItem(item);
+      const item = { arquivo, cartao, cancelar, pausar };
 
+      montarControlesDeItem(item);
       filaEnvio.push(item);
       processarFila();
     });
-    cartao.elemento.appendChild(b);
+    cartao.elemento.appendChild(botao);
   }
+
+  // Espera o canal liberar espaço, mas desiste depois de um tempo em vez
+  // de ficar esperando para sempre — se a conexão caiu no meio do envio,
+  // esse evento nunca chegaria, e a transferência ficaria travada "enviando…"
+  // pra sempre sem avisar ninguém.
+  function esperarBufferLiberar(canal) {
+    return new Promise((resolve, reject) => {
+      if (canal.readyState !== 'open') return reject(new Error('o canal fechou'));
+      if (canal.bufferedAmount <= canal.bufferedAmountLowThreshold) return resolve();
+      // Só desiste se a fila ficar PRAZO_BUFFER sem diminuir nada.
+      // Rede lenta, mas a andar, já não conta como falha.
+      let anterior = canal.bufferedAmount;
+      let ultimoAvanco = Date.now();
+      const acabar = (erro) => {
+        clearInterval(vigia);
+        canal.removeEventListener('bufferedamountlow', ouvir);
+        canal.removeEventListener('close', fechou);
+        if (erro) reject(erro); else resolve();
+      };
+      const ouvir = () => acabar();
+      const fechou = () => acabar(new Error('o canal fechou'));
+      const vigia = setInterval(() => {
+        if (canal.bufferedAmount < anterior) { anterior = canal.bufferedAmount; ultimoAvanco = Date.now(); }
+        else if (Date.now() - ultimoAvanco > PRAZO_BUFFER) acabar(new Error('conexão parece ter caído (sem resposta do canal)'));
+      }, 500);
+      canal.addEventListener('bufferedamountlow', ouvir);
+      canal.addEventListener('close', fechou);
+    });
+  }
+
+  // Envia um pedaço; se o canal recusar por fila cheia (limite do Chromium),
+  // espera esvaziar um pouco e tenta de novo, em vez de derrubar o envio.
+  async function enviarComRetentativa(canal, pedaco) {
+    for (let tentativa = 0; tentativa < 5; tentativa++) {
+      try {
+        canal.send(pedaco);
+        return;
+      } catch (erro) {
+        if (tentativa === 4) throw erro;
+        await esperarBufferLiberar(canal);
+      }
+    }
+  }
+
+  // Envia a faixa de bytes [parte.inicio, parte.fim) de um arquivo por um único canal.
+  // 'cancelar' é um objeto compartilhado {pedido: false} — checar a cada
+  // pedaço (em vez de só no início) permite interromper um envio grande
+  // rapidamente, sem esperar a parte inteira terminar. 'pausar' funciona
+  // parecido, mas em vez de desistir, o laço só fica esperando aqui —
+  // sem mandar mais nada pro canal — até alguém clicar em "Retomar".
+  // 'posicaoInicial' é usado ao retomar depois de uma queda de conexão:
+  // em vez de começar do início da faixa, começa de onde a outra pessoa
+  // confirmou já ter recebido.
+  async function enviarParte(arquivo, parte, canal, aoEnviarBytes, cancelar, pausar, posicaoInicial, grupo) {
+    let posicao = (posicaoInicial != null) ? posicaoInicial : parte.inicio;
+    while (posicao < parte.fim) {
+      if (grupo && grupo.falhou) throw new Error('envio interrompido');
+      if (cancelar && cancelar.pedido) throw new Error('cancelado pelo usuário');
+      if (pausar) await pausar.aguardar();
+      if (cancelar && cancelar.pedido) throw new Error('cancelado pelo usuário'); // checa de novo: pode ter cancelado enquanto esperava pausado
+      if (canal.bufferedAmount > LIMITE_BUFFER) {
+        await esperarBufferLiberar(canal);
+      }
+      const fimPedaco = Math.min(posicao + TAMANHO_BLOCO, parte.fim);
+      const pedaco = await arquivo.slice(posicao, fimPedaco).arrayBuffer();
+      if (grupo && grupo.falhou) throw new Error('envio interrompido');
+      await enviarComRetentativa(canal, pedaco);
+      posicao += pedaco.byteLength;
+      aoEnviarBytes(pedaco.byteLength);
+    }
+  }
+
 
   async function processarFila() {
     if (enviandoAgora) return;
-    if (canais.length < NUM_CANAIS || !canais.every(c => c && c.readyState === 'open')) {
+    if (canais.length < NUM_CANAIS || !canais.every((c) => c && c.readyState === 'open')) {
       anotar('Conecte-se primeiro para poder enviar.');
       return;
     }
+
     const proximo = filaEnvio.shift();
     if (!proximo) return;
+
     enviandoAgora = true;
-    atualizarWakeLock();
     const geracaoDoEnvio = geracaoConexao;
     const { arquivo, cartao, cancelar, pausar, retomando } = proximo;
     atualizarCartao(cartao, 'enviando…', 0);
-    desativarMover(cartao); // já saiu da fila — não faz mais sentido mover
+    desativarArraste(cartao); // já saiu da fila — não faz mais sentido reordenar
     const botaoPausar = cartao.elemento.querySelector('.btn-pausar');
-    if (botaoPausar) botaoPausar.disabled = false;
+    if (botaoPausar) botaoPausar.disabled = false; // só agora o envio de fato começou
 
     const partes = calcularPartes(arquivo.size, NUM_CANAIS);
 
-    // Se o outro aparelho suporta "Aceitar / Recusar", pede confirmação
-    // antes de ler o arquivo para memória e enviar dados.
+    // Se o outro aparelho já suporta o ecrã "Aceitar / Recusar", pede
+    // permissão antes de ler/hashar o ficheiro e enviar os dados.
     if (peerAceitaOferta && !retomando) {
       const idOferta = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
       ofertaAtualId = idOferta;
@@ -2773,6 +3469,7 @@
           marcarConcluidoNaLeva();
           anotar(`Recusado pelo destinatário: ${arquivo.name}`);
           enviandoAgora = false;
+          talvezLimparBarraTarefas();
           processarFila();
           return;
         }
@@ -2789,29 +3486,29 @@
         } else {
           atualizarCartao(cartao, 'falhou: ' + erro.message, null, 'erro');
           anotar('Erro no pedido de envio de ' + arquivo.name + ': ' + erro.message);
-          adicionarBotaoTentarNovamente(cartao, arquivo, false, proximo.hashCalculado);
+          adicionarBotaoTentarNovamente(cartao, arquivo);
         }
         enviandoAgora = false;
+        talvezLimparBarraTarefas();
         processarFila();
         return;
       }
     }
 
-    // Calcula a impressão digital do arquivo antes de mandar. Diferente do
-    // app do Windows (que lê do disco em fluxo), aqui é lido o arquivo
-    // inteiro para a memória por um instante — tudo bem para fotos, vídeos
-    // e documentos comuns; para arquivos enormes isso pode pesar um pouco
-    // mais no navegador do celular.
-    let hashDoArquivo = proximo.hashCalculado || null; // numa nova tentativa reaproveita, sem reler o arquivo todo
+    // Calcula a "impressão digital" do arquivo antes de começar a mandar —
+    // é com ela que quem recebe vai confirmar que tudo chegou intacto. Num
+    // arquivo retomado, reaproveita o hash já calculado da primeira vez em
+    // vez de reler o arquivo inteiro de novo.
+    let hashDoArquivo = proximo.hashCalculado || null;
     if (!hashDoArquivo) {
       atualizarCartao(cartao, 'calculando verificação…', 0);
       try {
-        const bufferCompleto = await arquivo.arrayBuffer();
-        hashDoArquivo = await calcularHashBytes(new Uint8Array(bufferCompleto));
+        if (arquivo.size <= 128 * 1024 * 1024) hashDoArquivo = await calcularHashArquivo(arquivo);
+        else anotar('Verificação SHA-256 ignorada para ficheiros acima de 128 MB; a transferência continua normalmente.');
+        proximo.hashCalculado = hashDoArquivo;
       } catch (erro) {
         anotar('Não foi possível calcular a verificação de ' + arquivo.name + ': ' + erro.message);
       }
-      proximo.hashCalculado = hashDoArquivo;
     }
     atualizarCartao(cartao, retomando ? 'reconectando…' : 'enviando…', 0);
 
@@ -2822,17 +3519,29 @@
       if (canais.every((c) => c && c.readyState === 'open')) processarFila();
       return;
     }
-    canais[0].send(JSON.stringify({ tipo: 'inicio', nome: arquivo.name, tamanho: arquivo.size, partes: NUM_CANAIS, hash: hashDoArquivo, retomando: !!retomando }));
+    canais[0].send(JSON.stringify({
+      tipo: 'inicio',
+      nome: arquivo.name,
+      tamanho: arquivo.size,
+      partes: NUM_CANAIS,
+      hash: hashDoArquivo,
+      retomando: !!retomando
+    }));
 
-    // Numa nova tentativa, espera um pouco a outra ponta dizer de onde
-    // continuar. Sem resposta, segue do zero (sem travar esperando).
+    // Se isto é uma retomada, espera um pouco pra ver se a outra pessoa
+    // reconhece o arquivo e diz de onde continuar. Se não responder a
+    // tempo (ela reiniciou o app, por exemplo, e perdeu o que tinha),
+    // segue com um envio normal, do zero — sem travar esperando pra sempre.
     let posicoesRetomada = null;
     if (retomando) {
-      anotar('Verificando com a outra pessoa de onde retomar ' + arquivo.name + '…');
+      anotar('Reconectado — verificando com a outra pessoa de onde retomar ' + arquivo.name + '…');
       try {
         posicoesRetomada = await new Promise((resolve, reject) => {
           const prazo = setTimeout(() => { resolverRetomada = null; reject(new Error('sem resposta')); }, 8000);
-          resolverRetomada = { resolve: (p) => { clearTimeout(prazo); resolve(p); }, reject: (e) => { clearTimeout(prazo); reject(e); } };
+          resolverRetomada = {
+            resolve: (posicoes) => { clearTimeout(prazo); resolve(posicoes); },
+            reject: (e) => { clearTimeout(prazo); reject(e); }
+          };
         });
         anotar('Retomando ' + arquivo.name + ' de onde parou.');
       } catch (erro) {
@@ -2843,23 +3552,27 @@
 
     const mostrarProgresso = progressoComLimite();
     const inicioEnvio = Date.now();
-    let totalEnviado = posicoesRetomada
+    // posicoesRetomada são posições ABSOLUTAS no arquivo; o que já chegou é a
+    // distância de cada uma até o início da sua faixa (somar as posições
+    // direto dava mais de 100% logo depois de retomar).
+    const jaEnviadosAntes = posicoesRetomada
       ? posicoesRetomada.reduce((soma, pos, i) => soma + Math.max(0, pos - partes[i].inicio), 0)
       : 0;
-    const jaConfirmados = totalEnviado;
+    let totalEnviado = jaEnviadosAntes;
     const grupo = { falhou: false };
     // Desconta o que ainda está na fila de saída: sem isto, quem envia
     // mostra muito mais avanço do que quem recebe.
     const atualizarProgresso = () => {
       if (pausar && pausar.pausado) return;
       const naFila = canais.reduce((soma, c) => soma + (c ? c.bufferedAmount : 0), 0);
-      const saiu = Math.max(jaConfirmados, totalEnviado - naFila);
+      const saiu = Math.max(jaEnviadosAntes, totalEnviado - naFila);
       const pct = Math.min(99, Math.floor((saiu / arquivo.size) * 100));
       const segundos = (Date.now() - inicioEnvio) / 1000;
-      const bytesPS = segundos > 0.5 ? Math.max(0, saiu - jaConfirmados) / segundos : 0;
+      const bytesPS = segundos > 0.5 ? Math.max(0, saiu - jaEnviadosAntes) / segundos : 0;
       const velocidade = bytesPS > 0 ? formatarVelocidade(bytesPS) : '';
       const eta = bytesPS > 0 ? formatarEta(Math.max(0, arquivo.size - saiu) / bytesPS) : '';
       mostrarProgresso(cartao, 'enviando', pct, [velocidade, eta].filter(Boolean).join(' · '));
+      atualizarBarraTarefas(saiu / arquivo.size);
     };
     const registrarProgresso = (bytes) => { totalEnviado += bytes; atualizarProgresso(); };
     const relogioProgresso = setInterval(atualizarProgresso, 500);
@@ -2871,44 +3584,88 @@
     };
 
     try {
-      await Promise.all(partes.map((parte, i) => enviarParte(arquivo, parte, canais[i], registrarProgresso, cancelar, pausar, posicoesRetomada ? posicoesRetomada[i] : null, grupo).catch((e) => { grupo.falhou = true; throw e; })));
+      await Promise.all(
+        partes.map((parte, indice) => enviarParte(
+          arquivo, parte, canais[indice], registrarProgresso, cancelar, pausar,
+          posicoesRetomada ? posicoesRetomada[indice] : null, grupo
+        ).catch((e) => { grupo.falhou = true; throw e; }))
+      );
       canais[0].send(JSON.stringify({ tipo: 'fim' }));
+
+      // Espera o destinatário confirmar que já gravou tudo em disco (e, se
+      // mandamos hash, que a verificação de integridade bateu) antes de
+      // seguir para o próximo arquivo. Tem um prazo: se a conexão caiu bem
+      // na hora final, não fica esperando uma confirmação que nunca vem.
       const resultadoAck = await new Promise((resolve, reject) => {
-        const prazo = setTimeout(() => { resolverAck = null; reject(new Error('o destinatário não confirmou a tempo')); }, calcularPrazoAck(arquivo.size));
-        resolverAck = { resolve: (aviso) => { clearTimeout(prazo); resolve(aviso); }, reject: (e) => { clearTimeout(prazo); reject(e); } };
+        const prazo = setTimeout(() => {
+          resolverAck = null;
+          reject(new Error('o destinatário não confirmou o recebimento a tempo'));
+        }, calcularPrazoAck(arquivo.size));
+        resolverAck = {
+          resolve: (aviso) => { clearTimeout(prazo); resolve(aviso); },
+          reject: (e) => { clearTimeout(prazo); reject(e); }
+        };
       });
+
       if (resultadoAck && resultadoAck.integro === false) {
         throw new Error('o arquivo chegou corrompido no destino — tente enviar de novo');
       }
+      if (!resultadoAck || resultadoAck.integro !== true) {
+        anotar('Transferência concluída; não foi possível confirmar a integridade SHA-256 no destino.');
+      }
+
       clearInterval(relogioProgresso);
       atualizarCartao(cartao, 'enviado', 100, 'ok');
       removerControlesDeEnvio();
       marcarConcluidoNaLeva(arquivo.size);
       anotar(`Enviado: ${arquivo.name} (${formatarDuracaoEVelocidade(arquivo.size, Date.now() - inicioEnvio)}, ${NUM_CANAIS} canais)`);
-      notificar('Arquivo enviado', arquivo.name + ' chegou ao destino.');
+      notificar('Arquivo enviado', `${arquivo.name} chegou ao destino.`);
+      tocarSom();
+      registrarNoHistorico({
+        direcao: 'enviado',
+        nome: arquivo.name,
+        tamanho: arquivo.size
+      });
     } catch (erro) {
       clearInterval(relogioProgresso);
-      removerControlesDeEnvio();
+      const conexaoCaiu = geracaoDoEnvio !== geracaoConexao || !peerConnection || ['failed', 'disconnected', 'closed'].includes(peerConnection.connectionState);
       if (erro.message === 'cancelado pelo usuário') {
+        removerControlesDeEnvio();
         atualizarCartao(cartao, 'cancelado', null, 'erro');
         marcarConcluidoNaLeva();
         anotar('Envio de ' + arquivo.name + ' cancelado.');
-        if (canais[0] && canais[0].readyState === 'open') canais[0].send(JSON.stringify({ tipo: 'cancelar' }));
+        // Avisa a outra pessoa para ela apagar o pedaço que já tinha
+        // recebido, em vez de ficar com um arquivo incompleto sem saber.
+        if (canais[0] && canais[0].readyState === 'open') {
+          canais[0].send(JSON.stringify({ tipo: 'cancelar' }));
+        }
+      } else if (conexaoCaiu) {
+        // Guarda o item pra retomar sozinho assim que a conexão voltar —
+        // não conta como falha definitiva nem oferece "tentar novamente"
+        // manual, porque o próprio app vai tentar resolver isso. Mantém
+        // os botões de cancelar/pausar (só desativa o de pausar, que não
+        // faz sentido nesse estado) — o usuário ainda pode desistir.
+        proximo.retomando = true;
+        itemAguardandoReconexao = proximo;
+        if (botaoPausar) botaoPausar.disabled = true;
+        atualizarCartao(cartao, 'conexão caiu — retoma sozinho ao reconectar', null, 'pausado');
+        anotar('Conexão caiu durante o envio de ' + arquivo.name + ' — vou retomar de onde parou assim que reconectar.');
       } else {
+        removerControlesDeEnvio();
         atualizarCartao(cartao, 'falhou: ' + erro.message, null, 'erro');
         anotar('Erro no envio de ' + arquivo.name + ': ' + erro.message);
-        // Se chegou corrompido, o destino já terminou e descartou o parcial: recomeça limpo.
-        // Nos outros casos (queda, travada) o destino pode ter o parcial: tenta retomar.
-        adicionarBotaoTentarNovamente(cartao, arquivo, !erro.message.includes('corrompido'), proximo.hashCalculado);
+        adicionarBotaoTentarNovamente(cartao, arquivo);
       }
     } finally {
       enviandoAgora = false;
-      atualizarWakeLock();
-      processarFila();
+      talvezLimparBarraTarefas();
+      // Se a ligação nova já abriu antes de o envio antigo desistir, retoma já.
+      if (itemAguardandoReconexao && geracaoDoEnvio !== geracaoConexao && canaisAbertos === NUM_CANAIS) retomarTransferenciaSeHouver();
+      processarFila(); // continua com o próximo da fila, se houver
     }
   }
 
-  // --- Ações da tela ---------------------------------------------------------
+  // --- Ações da tela -------------------------------------------------------
   function atualizarCodigoNaTela(codigo) {
     el('campoSala').value = codigo;
     const d = el('codigoDestaque');
@@ -2918,11 +3675,14 @@
 
   function entrarNaSala(codigo) {
     const limpo = (codigo || '').trim();
-    if (!limpo) { mostrarEstado('Digite um código de sala primeiro.', 'erro'); return; }
+    if (!limpo) {
+      mostrarEstado('Digite um código de sala primeiro.', 'erro');
+      return;
+    }
     roomId = limpo;
     salvarSalaRecente(limpo);
     atualizarBadgeSala();
-    el('botaoConectar').disabled = true;
+    botaoConectar.disabled = true;
     el('campoSala').disabled = true;
     socket.emit('join-room', roomId);
   }
@@ -2936,11 +3696,12 @@
     abortarTransferenciasEmAndamento('saiu da sala', false);
     jaEntrou = false;
     roomId = '';
+    itemAguardandoReconexao = null;
     fecharConexao();
     tipoConexao.textContent = '';
-    el('botaoConectar').disabled = false;
+    botaoConectar.disabled = false;
     el('campoSala').disabled = false;
-    el('botaoNovoCodigo').disabled = false;
+    botaoNovoCodigo.disabled = false;
     atualizarBadgeSala();
     try { socket.disconnect(); setTimeout(() => socket.connect(), 150); } catch (e) {}
     mostrarEstado('Pronto. Escolha Enviar ou Receber.', '');
@@ -2961,17 +3722,18 @@
     entrarNaSala(codigo);
   }
 
-  function abrirModoReceber(codigoPreenchido) {
+  function abrirModoReceber(codigoPreenchido = '') {
     modoLigar = 'receber';
     el('tituloLigar').textContent = t('connect_recv_title');
     el('subLigar').textContent = t('connect_recv_sub');
     el('blocoEnviarSala').style.display = 'none';
     el('blocoReceberSala').style.display = 'flex';
     el('campoSala').disabled = false;
-    el('campoSala').value = codigoPreenchido || '';
-    el('botaoConectar').disabled = false;
+    el('campoSala').value = codigoPreenchido;
+    botaoConectar.disabled = false;
     irParaTela('ligar');
     mostrarEstado('Digite o código e carregue em Entrar na sala.', '');
+    setTimeout(() => el('campoSala').focus(), 50);
   }
 
   el('botaoInicioEnviar').addEventListener('click', abrirModoEnviar);
@@ -2986,42 +3748,33 @@
     abrirModoReceber('');
   });
 
-  el('botaoConectar').addEventListener('click', () => entrarNaSala(el('campoSala').value));
+  botaoConectar.addEventListener('click', () => entrarNaSala(el('campoSala').value));
   el('campoSala').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') { e.preventDefault(); entrarNaSala(el('campoSala').value); }
   });
-  el('botaoNovoCodigo').addEventListener('click', () => {
+
+  botaoNovoCodigo.addEventListener('click', () => {
     const novo = gerarCodigoAleatorio();
     atualizarCodigoNaTela(novo);
     if (modoLigar === 'enviar') {
+      jaEntrou = false;
       fecharConexao();
-      roomId = novo;
-      jaEntrou = true;
-      salvarSalaRecente(novo);
-      atualizarBadgeSala();
-      mostrarEstado('A criar nova sala…', 'espera');
-      try { socket.disconnect(); setTimeout(() => socket.connect(), 150); } catch (e) {}
+      entrarNaSala(novo);
     }
   });
 
-  // Se abriu através do QR code (?sala=...), vai direto para o ecrã de entrar
-  if (codigoDaUrl) {
-    abrirModoReceber(codigoDaUrl);
-  }
-  el('botaoCopiarCodigo').addEventListener('click', () => {
-    const codigo = el('campoSala').value.trim();
-    if (navigator.clipboard) navigator.clipboard.writeText(codigo).catch(() => {});
-    const b = el('botaoCopiarCodigo');
-    const original = b.textContent;
-    b.textContent = t('copied');
-    setTimeout(() => { b.textContent = original; }, 1500);
+  botaoCopiarCodigo.addEventListener('click', () => {
+    copiarTexto(el('campoSala').value.trim());
+    const original = botaoCopiarCodigo.textContent;
+    botaoCopiarCodigo.textContent = t('copied');
+    setTimeout(() => { botaoCopiarCodigo.textContent = original; }, 1500);
   });
-  const btnPartilharWeb = el('botaoPartilharLink');
-  if (btnPartilharWeb) {
-    btnPartilharWeb.addEventListener('click', async () => {
+  const btnPartilharDesk = el('botaoPartilharLink');
+  if (btnPartilharDesk) {
+    btnPartilharDesk.addEventListener('click', async () => {
       const codigo = el('campoSala').value.trim();
       if (!codigo) return;
-      const link = location.origin + '/?sala=' + encodeURIComponent(codigo);
+      const link = montarLinkDaSala(codigo);
       if (navigator.share) {
         try {
           await navigator.share({ title: 'Sinapse', text: `Sinapse · ${codigo}`, url: link });
@@ -3030,8 +3783,8 @@
           if (e && e.name === 'AbortError') return;
         }
       }
-      if (navigator.clipboard) navigator.clipboard.writeText(link).catch(() => {});
-      const lbl = btnPartilharWeb.querySelector('[data-i18n="share_link"]');
+      copiarTexto(link);
+      const lbl = btnPartilharDesk.querySelector('[data-i18n="share_link"]');
       if (lbl) {
         lbl.textContent = t('link_copied');
         setTimeout(() => { lbl.textContent = t('share_link'); }, 1800);
@@ -3039,28 +3792,47 @@
     });
   }
 
-  // --- QR code (mesmo serviço gratuito de terceiros usado no app do Windows) ---
+  // --- QR code para entrar pelo celular -----------------------------------
+  // Gerado por um serviço gratuito de terceiros (api.qrserver.com): o app
+  // manda o link por essa API e ela devolve só a imagem do QR — não guarda
+  // nada, não precisa de conta. O link codificado é o endereço da versão
+  // web já com o código da sala, então escanear já deixa tudo pronto.
+  const botaoQrCode = el('botaoQrCode');
+  const areaQrCode = el('areaQrCode');
+  const imagemQrCode = el('imagemQrCode');
   let qrCodeVisivel = false;
+
+  function montarLinkDaSala(codigo) {
+    return `${URL_SERVIDOR}/?sala=${encodeURIComponent(codigo)}`;
+  }
+
   function atualizarImagemQrCode() {
     const codigo = el('campoSala').value.trim();
     if (!codigo) return;
-    const link = location.origin + '/?sala=' + encodeURIComponent(codigo);
-    el('imagemQrCode').src = 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=8&data=' + encodeURIComponent(link);
+    const link = montarLinkDaSala(codigo);
+    imagemQrCode.src = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=8&data=' + encodeURIComponent(link);
   }
-  function atualizarQrCodeSeVisivel() { if (qrCodeVisivel) atualizarImagemQrCode(); }
-  el('botaoQrCode').addEventListener('click', () => {
+
+  function atualizarQrCodeSeVisivel() {
+    if (qrCodeVisivel) atualizarImagemQrCode();
+  }
+
+  botaoQrCode.addEventListener('click', () => {
     qrCodeVisivel = !qrCodeVisivel;
-    el('areaQrCode').style.display = qrCodeVisivel ? 'block' : 'none';
+    areaQrCode.style.display = qrCodeVisivel ? 'block' : 'none';
     if (qrCodeVisivel) atualizarImagemQrCode();
   });
+
+  // Se a pessoa apagar o código gerado e colar outro à mão, o QR (se
+  // estiver aberto) acompanha, em vez de continuar mostrando o antigo.
   el('campoSala').addEventListener('input', atualizarQrCodeSeVisivel);
 
-  const dropzone = el('dropzone');
-  dropzone.addEventListener('click', () => el('campoArquivo').click());
-  el('campoArquivo').addEventListener('change', () => {
-    adicionarArquivosNaFila(Array.from(el('campoArquivo').files));
-    el('campoArquivo').value = '';
+  dropzone.addEventListener('click', () => campoArquivo.click());
+  campoArquivo.addEventListener('change', () => {
+    adicionarArquivosNaFila(Array.from(campoArquivo.files));
+    campoArquivo.value = '';
   });
+
   ['dragenter', 'dragover'].forEach((evt) =>
     dropzone.addEventListener(evt, (e) => { e.preventDefault(); dropzone.classList.add('sobre'); })
   );
