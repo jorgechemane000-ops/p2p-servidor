@@ -61,3 +61,10 @@ Manter uma base comum para Web e Electron. Alterações à interface e ao protoc
 
 - Etapa A (1.18.0): identidade local e lista de dispositivos conhecidos.
 - Etapa B (1.19.0): confirmação bilateral de emparelhamento implementada no cliente; a validação entre plataformas permanece pendente.
+
+
+## Atualização — Sinapse Core 1.20.0 (Etapa 7)
+
+- SHA-256 incremental no navegador, com blocos de 4 MiB.
+- Verificação obrigatória para novas transferências: falha de hash não pode ser apresentada como sucesso.
+- Próximos trabalhos: receção Web em armazenamento incremental, retoma transacional, gestão de falhas e matriz de testes Web/Desktop.
