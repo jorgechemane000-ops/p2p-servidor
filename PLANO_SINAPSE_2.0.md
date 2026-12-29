@@ -55,3 +55,9 @@ Manter uma base comum para Web e Electron. Alterações à interface e ao protoc
 - Nenhuma dependência ou serviço externo novo sem necessidade documentada.
 - Registo das alterações e limitações no changelog correspondente.
 - Não declarar testes reais concluídos sem execução nos dispositivos-alvo.
+
+
+## Estado da implementação — 29/12/2026
+
+- Etapa A (1.18.0): identidade local e lista de dispositivos conhecidos.
+- Etapa B (1.19.0): confirmação bilateral de emparelhamento implementada no cliente; a validação entre plataformas permanece pendente.
