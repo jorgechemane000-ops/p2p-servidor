@@ -8,6 +8,7 @@ contextBridge.exposeInMainWorld('sinapseDesktop', Object.freeze({
   lerHistorico: () => ipcRenderer.invoke('sinapse:historico:ler'),
   guardarHistorico: (json) => ipcRenderer.invoke('sinapse:historico:guardar', json),
   calcularHashArquivo: (caminho) => ipcRenderer.invoke('sinapse:arquivo:hash', caminho),
+  calcularHashArquivoOrigem: (caminho) => ipcRenderer.invoke('sinapse:arquivo:hash-origem', caminho),
   iniciarRecebimento: (nome, tamanho, hash, partes) =>
     ipcRenderer.invoke('sinapse:recebimento:iniciar', nome, tamanho, hash, partes),
   retomarRecebimento: (nome, tamanho, hash, partes) =>

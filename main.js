@@ -112,6 +112,23 @@ ipcMain.handle('sinapse:arquivo:hash', async (_evento, caminho) => {
   });
 });
 
+// Hash de ficheiros de origem seleccionados pelo utilizador para envio.
+// Separado do handler de recebimentos, que continua restrito à pasta Downloads.
+ipcMain.handle('sinapse:arquivo:hash-origem', async (_evento, caminho) => {
+  if (typeof caminho !== 'string' || !path.isAbsolute(caminho)) {
+    throw new Error('caminho do ficheiro de origem inválido');
+  }
+  const stat = await fs.promises.stat(caminho);
+  if (!stat.isFile()) throw new Error('a origem seleccionada não é um ficheiro regular');
+  return new Promise((resolve, reject) => {
+    const hash = crypto.createHash('sha256');
+    const leitura = fs.createReadStream(caminho, { highWaterMark: 1024 * 1024 });
+    leitura.on('data', (pedaco) => hash.update(pedaco));
+    leitura.on('end', () => resolve(hash.digest('hex')));
+    leitura.on('error', reject);
+  });
+});
+
 ipcMain.handle('sinapse:recebimento:iniciar', async (_evento, nomeOriginal, tamanho, hash, partes) => {
   if (!Number.isSafeInteger(tamanho) || tamanho < 0) throw new Error('tamanho de ficheiro inválido');
   if (!Number.isInteger(partes) || partes < 1 || partes > 8) throw new Error('número de partes inválido');
