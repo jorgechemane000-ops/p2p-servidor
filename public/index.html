@@ -1308,7 +1308,7 @@
       <div class="cartao-ui" id="blocoEnviarSala">
         <div id="areaQrCode" style="display:block; text-align:center;">
           <div style="display:inline-block; background:#fff; padding:12px; border-radius:14px;">
-            <img id="imagemQrCode" width="200" height="200" alt="QR code para entrar na sala pelo celular" style="display:block;">
+            <div id="imagemQrCode" role="img" aria-label="QR code para entrar na sala pelo celular" style="width:200px;height:200px;"></div>
           </div>
         </div>
         <div class="codigo-destaque" id="codigoDestaque">---</div>
@@ -1475,6 +1475,7 @@
   <div id="rodapeVersao"></div>
 
 <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<script src="./qrcode.min.js"></script>
 <script>
   // Ponte nativa opcional. No navegador, o Sinapse usa apenas APIs Web.
   const desktop = window.sinapseDesktop || null;
@@ -1507,7 +1508,7 @@
   // Atualize este número sempre que gerar um novo .exe — é o que aparece
   // no rodapé da tela e ajuda a confirmar, sem precisar checar datas de
   // arquivo, se duas pessoas estão rodando a mesma versão.
-  const VERSAO_APP = '1.16.1';
+  const VERSAO_APP = '1.17.0';
   const DATA_BUILD = '29/12/2026';
 
   const URL_SERVIDOR = 'https://jorge-p2p-servidor.onrender.com';
@@ -3898,15 +3899,14 @@
     });
   }
 
-  // --- QR code para entrar pelo celular -----------------------------------
-  // Gerado por um serviço gratuito de terceiros (api.qrserver.com): o app
-  // manda o link por essa API e ela devolve só a imagem do QR — não guarda
-  // nada, não precisa de conta. O link codificado é o endereço da versão
-  // web já com o código da sala, então escanear já deixa tudo pronto.
+  // --- QR code local para entrar pelo celular ------------------------------
+  // O QR é gerado no próprio dispositivo. O link da sala não é enviado a
+  // nenhum serviço externo de geração de imagens.
   const botaoQrCode = el('botaoQrCode');
   const areaQrCode = el('areaQrCode');
   const imagemQrCode = el('imagemQrCode');
   let qrCodeVisivel = false;
+  let instanciaQrCode = null;
 
   function montarLinkDaSala(codigo) {
     return `${URL_SERVIDOR}/?sala=${encodeURIComponent(codigo)}`;
@@ -3914,9 +3914,32 @@
 
   function atualizarImagemQrCode() {
     const codigo = el('campoSala').value.trim();
-    if (!codigo) return;
+    if (!codigo || !imagemQrCode) return;
     const link = montarLinkDaSala(codigo);
-    imagemQrCode.src = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=8&data=' + encodeURIComponent(link);
+
+    if (typeof QRCode !== 'function') {
+      imagemQrCode.textContent = 'Não foi possível carregar o gerador local de QR Code.';
+      console.error('Biblioteca QRCode local indisponível.');
+      return;
+    }
+
+    try {
+      if (!instanciaQrCode) {
+        instanciaQrCode = new QRCode(imagemQrCode, {
+          text: link,
+          width: 200,
+          height: 200,
+          colorDark: '#000000',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      } else {
+        instanciaQrCode.makeCode(link);
+      }
+    } catch (erro) {
+      console.error('Erro ao gerar QR Code local:', erro);
+      imagemQrCode.textContent = 'Não foi possível gerar o QR Code.';
+    }
   }
 
   function atualizarQrCodeSeVisivel() {
