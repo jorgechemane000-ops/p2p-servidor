@@ -3595,22 +3595,31 @@
           posicoesRetomada ? posicoesRetomada[indice] : null, grupo
         ).catch((e) => { grupo.falhou = true; throw e; }))
       );
-      canais[0].send(JSON.stringify({ tipo: 'fim' }));
-
-      // Espera o destinatário confirmar que já gravou tudo em disco (e, se
-      // mandamos hash, que a verificação de integridade bateu) antes de
-      // seguir para o próximo arquivo. Tem um prazo: se a conexão caiu bem
-      // na hora final, não fica esperando uma confirmação que nunca vem.
-      const resultadoAck = await new Promise((resolve, reject) => {
+      // Regista o ouvinte ANTES de enviar "fim": em ligações muito rápidas,
+      // o destinatário pode gravar o último bloco e responder quase de
+      // imediato. Se o ACK chegar antes de resolverAck existir, perdemo-lo
+      // e o remetente fica à espera até ao timeout apesar de o ficheiro estar
+      // completo no destino.
+      let cancelarPrazoAck = null;
+      const promessaAck = new Promise((resolve, reject) => {
         const prazo = setTimeout(() => {
           resolverAck = null;
           reject(new Error('o destinatário não confirmou o recebimento a tempo'));
         }, calcularPrazoAck(arquivo.size));
+        cancelarPrazoAck = () => clearTimeout(prazo);
         resolverAck = {
-          resolve: (aviso) => { clearTimeout(prazo); resolve(aviso); },
-          reject: (e) => { clearTimeout(prazo); reject(e); }
+          resolve: (aviso) => { clearTimeout(prazo); resolverAck = null; resolve(aviso); },
+          reject: (e) => { clearTimeout(prazo); resolverAck = null; reject(e); }
         };
       });
+      try {
+        canais[0].send(JSON.stringify({ tipo: 'fim' }));
+      } catch (erro) {
+        cancelarPrazoAck();
+        resolverAck = null;
+        throw erro;
+      }
+      const resultadoAck = await promessaAck;
 
       if (resultadoAck && resultadoAck.integro === false) {
         throw new Error('o arquivo chegou corrompido no destino — tente enviar de novo');
