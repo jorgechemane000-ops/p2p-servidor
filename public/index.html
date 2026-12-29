@@ -326,6 +326,14 @@
   .item-arquivo.arraste-sobre { border-color: var(--ciano); }
 
   /* --- Salas recentes ---------------------------------------------------- */
+  .painel-dispositivos { margin:16px auto 0; width:min(100%,520px); text-align:left; }
+  .painel-dispositivos h2 { font-size:13px; color:var(--tinta-fraca); margin:0 0 8px; font-weight:600; }
+  .painel-dispositivos p,.dispositivos-vazio { color:var(--tinta-fraca); font-size:11px; }
+  .dispositivo-conhecido { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 11px; margin:5px 0; border:1px solid var(--linha); border-radius:10px; background:var(--painel-alto); }
+  .dispositivo-conhecido span { min-width:0; display:flex; flex-direction:column; gap:3px; }
+  .dispositivo-conhecido strong { font-size:12px; overflow-wrap:anywhere; }
+  .dispositivo-conhecido small { color:var(--tinta-fraca); font-size:10px; }
+  .dispositivo-conhecido button { border:0; background:transparent; color:var(--tinta-fraca); font-size:11px; cursor:pointer; }
   .salas-recentes {
     display: flex;
     flex-wrap: wrap;
@@ -1290,6 +1298,11 @@
       </div>
 
       <div class="salas-recentes" id="salasRecentesInicio" style="display:none; justify-content:center;"></div>
+      <section class="painel-dispositivos" aria-label="Dispositivos conhecidos">
+        <h2>Dispositivos conhecidos</h2>
+        <div id="dispositivosConhecidos"><small class="dispositivos-vazio">Ainda não há dispositivos conhecidos. Ligue outro aparelho para o adicionar.</small></div>
+        <p>Reconhecimento local por identificador; não é autenticação de identidade.</p>
+      </section>
       <button type="button" class="chip-aparelho-editar" id="botaoEditarNomeAparelho" data-i18n-title="edit_device_name" data-i18n-aria="edit_device_name" title="Alterar nome do aparelho">
         <span class="svg-ico"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></span>
         <span class="nome-chip-valor" id="meuNomeAparelhoLabel"></span>
@@ -1508,7 +1521,7 @@
   // Atualize este número sempre que gerar um novo .exe — é o que aparece
   // no rodapé da tela e ajuda a confirmar, sem precisar checar datas de
   // arquivo, se duas pessoas estão rodando a mesma versão.
-  const VERSAO_APP = '1.17.0';
+  const VERSAO_APP = '1.18.0';
   const DATA_BUILD = '29/12/2026';
 
   const URL_SERVIDOR = 'https://jorge-p2p-servidor.onrender.com';
@@ -2011,14 +2024,56 @@
     atualizarLabelMeuAparelho();
     if (typeof canais !== 'undefined' && canais[0] && canais[0].readyState === 'open') {
       try {
-        canais[0].send(JSON.stringify({
-          tipo: 'capacidades',
-          nomeAparelho: obterNomeAparelho(),
-          aceitaOferta: true
-        }));
+        enviarIdentidadeAparelho();
       } catch (e) {}
     }
   }
+
+  // Identidade local de conveniência; não é autenticação criptográfica.
+  const CHAVE_ID_APARELHO = 'sinapse_id_aparelho';
+  const CHAVE_DISPOSITIVOS_CONHECIDOS = 'sinapse_dispositivos_conhecidos';
+  function criarIdLocal() {
+    try { if (crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) {}
+    const b = new Uint8Array(16);
+    try { crypto.getRandomValues(b); } catch (e) { for (let i=0;i<b.length;i++) b[i]=Math.random()*256|0; }
+    return Array.from(b, x => x.toString(16).padStart(2,'0')).join('');
+  }
+  function obterIdAparelho() {
+    try {
+      let id = localStorage.getItem(CHAVE_ID_APARELHO);
+      if (!id || !/^[a-f0-9-]{32,36}$/i.test(id)) { id=criarIdLocal(); localStorage.setItem(CHAVE_ID_APARELHO,id); }
+      return id;
+    } catch (e) { return criarIdLocal(); }
+  }
+  const ID_APARELHO_LOCAL = obterIdAparelho();
+  function carregarDispositivosConhecidos() {
+    try {
+      const lista=JSON.parse(localStorage.getItem(CHAVE_DISPOSITIVOS_CONHECIDOS)||'[]');
+      return Array.isArray(lista) ? lista.filter(d=>d && typeof d.id==='string' && d.id!==ID_APARELHO_LOCAL) : [];
+    } catch(e) { return []; }
+  }
+  function guardarDispositivosConhecidos(lista) {
+    try { localStorage.setItem(CHAVE_DISPOSITIVOS_CONHECIDOS,JSON.stringify(lista.slice(0,50))); } catch(e) {}
+  }
+  function registarDispositivoConhecido(aviso) {
+    const id=String(aviso.idAparelho||'').slice(0,64);
+    if (!id || id===ID_APARELHO_LOCAL) return;
+    const lista=carregarDispositivosConhecidos(), anterior=lista.find(d=>d.id===id), agora=new Date().toISOString();
+    const registo={id,nome:String(aviso.nomeAparelho||'Aparelho desconhecido').slice(0,48),
+      primeiraLigacao:anterior?anterior.primeiraLigacao:agora,ultimaLigacao:agora,ultimaSala:String(roomId||'').slice(0,40)};
+    guardarDispositivosConhecidos([registo,...lista.filter(d=>d.id!==id)]);
+    desenharDispositivosConhecidos();
+  }
+  function desenharDispositivosConhecidos() {
+    const area=el('dispositivosConhecidos'); if(!area) return;
+    const lista=carregarDispositivosConhecidos();
+    area.innerHTML=lista.length?lista.map(d=>`<div class="dispositivo-conhecido"><span><strong>${escapar(d.nome)}</strong><small>Visto em ${new Date(d.ultimaLigacao).toLocaleString()}</small></span><button type="button" data-remover-dispositivo="${escapar(d.id)}">Remover</button></div>`).join(''):'<small class="dispositivos-vazio">Ainda não há dispositivos conhecidos. Ligue outro aparelho para o adicionar.</small>';
+  }
+  function enviarIdentidadeAparelho() {
+    if(!canais[0]||canais[0].readyState!=='open') return;
+    try { canais[0].send(JSON.stringify({tipo:'capacidades',nomeAparelho:obterNomeAparelho(),idAparelho:ID_APARELHO_LOCAL,aceitaOferta:true})); } catch(e) {}
+  }
+
   function abrirModalNomeAparelho() {
     const modal = el('modalNomeAparelho');
     const campo = el('campoNomeAparelho');
@@ -2780,11 +2835,7 @@
       if (canaisAbertos === NUM_CANAIS) {
         if (canais[0] && canais[0].readyState === 'open') {
           try {
-            canais[0].send(JSON.stringify({
-              tipo: 'capacidades',
-              nomeAparelho: obterNomeAparelho(),
-              aceitaOferta: true
-            }));
+            enviarIdentidadeAparelho();
           } catch (e) {}
         }
         mostrarEstado('Ligado! Já pode enviar e receber ficheiros.', 'ok');
@@ -2820,6 +2871,7 @@
           nomeOutroAparelho = String(aviso.nomeAparelho).slice(0, 48);
           atualizarBadgeSala();
         }
+        if (aviso.idAparelho) registarDispositivoConhecido(aviso);
         anotar('Outro aparelho: ' + (nomeOutroAparelho || 'desconhecido') + (peerAceitaOferta ? ' (com confirmação de recebimento)' : ' (versão anterior)'));
       }
       if (aviso.tipo === 'oferta') mostrarTelaAceitar(aviso);
@@ -3973,6 +4025,14 @@
   });
   aplicarIdioma(idiomaAtual, false);
   atualizarLabelMeuAparelho();
+  desenharDispositivosConhecidos();
+  const areaDispositivosEl=el('dispositivosConhecidos');
+  if(areaDispositivosEl) areaDispositivosEl.addEventListener('click',(evento)=>{
+    const botao=evento.target.closest('[data-remover-dispositivo]'); if(!botao) return;
+    const id=botao.getAttribute('data-remover-dispositivo');
+    guardarDispositivosConhecidos(carregarDispositivosConhecidos().filter(d=>d.id!==id));
+    desenharDispositivosConhecidos();
+  });
   const btnEditNomeEl = el('botaoEditarNomeAparelho');
   if (btnEditNomeEl) btnEditNomeEl.addEventListener('click', abrirModalNomeAparelho);
   const btnFecharNomeEl = el('fecharModalNome');
