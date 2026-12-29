@@ -68,3 +68,11 @@ Manter uma base comum para Web e Electron. Alterações à interface e ao protoc
 - SHA-256 incremental no navegador, com blocos de 4 MiB.
 - Verificação obrigatória para novas transferências: falha de hash não pode ser apresentada como sucesso.
 - Próximos trabalhos: receção Web em armazenamento incremental, retoma transacional, gestão de falhas e matriz de testes Web/Desktop.
+
+
+## Atualização — Sinapse Core 1.21.0 (Etapa 8)
+
+- Implementada decisão de receção em lote: aceitar todos, aceitar selecionados ou recusar todos.
+- A autorização em lote não agrega os bytes dos ficheiros: cada transferência permanece individual, com progresso, SHA-256 e confirmação de integridade próprios.
+- Compatibilidade de fallback mantida para clientes que só anunciam confirmação individual.
+- A validação em dispositivos reais continua pendente.

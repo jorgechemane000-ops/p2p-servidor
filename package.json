@@ -1,6 +1,6 @@
 {
   "name": "sinapse",
-  "version": "1.20.0",
+  "version": "1.21.0",
   "description": "Transferencia de arquivos P2P direta, com WebRTC e Electron",
   "main": "main.js",
   "scripts": {
