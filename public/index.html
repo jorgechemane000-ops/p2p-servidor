@@ -1958,6 +1958,11 @@
     return `${Math.round(seg) < 1 ? seg.toFixed(1) : Math.round(seg)} s`;
   }
 
+  // Estado partilhado: declarar antes dos listeners que podem consultá-lo.
+  let enviandoAgora = false;
+  let recebendo = null;
+  let ofertaPendenteRecebimento = null;
+
   // --- Wake Lock (impede o ecrã do celular de desligar durante envio/recepção)
   let wakeLockAtivo = null;
   async function atualizarWakeLock() {
@@ -2027,15 +2032,17 @@
   }
 
   const NOME_APARELHO_PADRAO = (() => {
-    if (process.platform === 'win32') return 'Windows (PC)';
-    if (process.platform === 'darwin') return 'macOS (PC)';
-    return 'Linux (PC)';
+    // navigator.platform funciona tanto no navegador como no Electron isolado.
+    const plataforma = String(navigator.userAgentData?.platform || navigator.platform || '').toLowerCase();
+    if (plataforma.includes('win')) return 'Windows (PC)';
+    if (plataforma.includes('mac')) return 'macOS (PC)';
+    if (plataforma.includes('linux')) return 'Linux (PC)';
+    return 'Computador';
   })();
   let peerAceitaOferta = false;
   let nomeOutroAparelho = '';
   let resolverOferta = null;
   let ofertaAtualId = null;
-  let ofertaPendenteRecebimento = null;
   let modoLigar = 'enviar';
   let telaAtual = 'inicio';
 
@@ -2756,7 +2763,6 @@
   // --- Recepção: grava em disco aos poucos, nunca acumula tudo na RAM -----
   // Como os pedaços chegam por até 4 canais ao mesmo tempo, cada um escreve
   // na posição certa do arquivo (não é mais só "ir colando no final").
-  let recebendo = null;
   let resolverAck = null; // { resolve, reject } — usado pelo remetente para esperar confirmação de gravação
   let resolverRetomada = null; // { resolve, reject } — usado pelo remetente para esperar a posição de retomada
   let itemAguardandoReconexao = null; // item que estava enviando quando a conexão caiu, pronto pra retomar sozinho
@@ -3076,7 +3082,6 @@
 
   // --- Envio: fila de arquivos, um de cada vez, também streaming ----------
   let filaEnvio = [];
-  let enviandoAgora = false;
 
   // --- Resumo geral da fila de envio --------------------------------------
   // "Leva" = o lote de arquivos que você soltou de uma vez (ou foi
